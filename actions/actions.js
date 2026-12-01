@@ -237,18 +237,21 @@ async function chargerActions() {
       // Lien vers la fiche descriptive
       const page = ACTIONS_PAGES[action.ticker];
 
+
       const celluleTicker = `
-        <td
-          class="action-link"
-          onclick="goToPage(this, '${page}')"
-          tabindex="0"
-          role="link"
-          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
-          title="Voir la fiche ${action.ticker}"
-        >
-          ${action.ticker}
-        </td>
-      `;
+  <td
+    class="action-link"
+    onclick="goToPage(this, '${page}')"
+    tabindex="0"
+    role="link"
+    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
+    title="Voir la fiche ${action.ticker}"
+  >
+    ${action.name}
+  </td>
+`;
+
+
 
       // Vérification individuelle de chaque action
       if (!row || spotLocal == null || spotEuro == null) {
