@@ -1,4 +1,4 @@
- 
+
 // ============================================
 // ACTIONS - PORTEFEUILLE
 // Source : Google Sheets / onglet Actions
@@ -27,7 +27,7 @@ const ACTIONS_CONFIG = [
   { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
 ];
 
-// Gestion de l'attente Mastercard
+// Gestion de l'attente des six actions
 let actionsRetryTimer = null;
 let actionsRetryStart = null;
 
@@ -95,7 +95,7 @@ function nombreAction(value) {
     .replace(/[^\d,.-]/g, "")
     .replace(",", ".");
 
-  // Évite de transformer "Chargement en cours" en zéro
+  // Évite de transformer un texte de chargement en zéro
   if (cleaned === "") return null;
 
   const number = Number(cleaned);
@@ -155,7 +155,7 @@ async function chargerActions() {
     actionsRetryStart = Date.now();
   }
 
-  let attenteMA = false;
+  let attenteActions = false;
 
   try {
     const response = await fetch(
@@ -184,46 +184,29 @@ async function chargerActions() {
     ACTIONS_CONFIG.forEach(action => {
       const row = lignes.get(action.isin);
 
-      // Mastercard absente du CSV
-      if (!row && action.ticker === "MA") {
-        attenteMA = true;
+      // Lecture des données disponibles
+      const parts = row ? nombreAction(row[2]) : null;
+      const spotLocal = row ? nombreAction(row[3]) : null;
+      const spotEuro = row ? nombreAction(row[4]) : null;
+      const benefice = row ? nombreAction(row[5]) : null;
+      const valeur = row ? nombreAction(row[7]) : null;
+      const performance = row ? nombreAction(row[8]) : null;
+
+      // Vérification individuelle de chaque action
+      if (!row || spotLocal == null || spotEuro == null) {
+        attenteActions = true;
+
+        // Conserve la valeur disponible dans le total
+        totalPortefeuille += valeur ?? 0;
+
+        console.warn(
+          "Cours en attente :",
+          action.ticker
+        );
 
         html += `
           <tr>
-            <td>Mastercard</td>
-            <td>—</td>
-            <td>⏳</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-          </tr>
-        `;
-        return;
-      }
-
-      if (!row) {
-        console.warn("ISIN introuvable :", action.isin);
-        return;
-      }
-
-      // Colonnes du CSV Actions
-      const parts = nombreAction(row[2]) ?? 0;
-      const spotLocal = nombreAction(row[3]);
-      const spotEuro = nombreAction(row[4]);
-      const benefice = nombreAction(row[5]);
-      const valeur = nombreAction(row[7]);
-      const performance = nombreAction(row[8]);
-
-      // Mastercard encore en cours de chargement
-      if (
-        action.ticker === "MA" &&
-        (spotLocal == null || spotEuro == null)
-      ) {
-        attenteMA = true;
-
-        html += `
-          <tr>
-            <td>Mastercard</td>
+            <td>${action.name}</td>
             <td>${formatNombre(parts, 0)}</td>
             <td>⏳</td>
             <td>—</td>
@@ -231,9 +214,11 @@ async function chargerActions() {
             <td>—</td>
           </tr>
         `;
+
         return;
       }
 
+      // Valorisation du portefeuille
       totalPortefeuille += valeur ?? 0;
 
       // Calcul de la distance ATH avec le cours local
@@ -254,7 +239,7 @@ async function chargerActions() {
 
       // GRSL : trois décimales en euros
       const affichageSpot = action.ticker === "GRSL"
-        ? (spotEuro == null ? "—" : formatNombre(spotEuro, 3) + " €")
+        ? formatNombre(spotEuro, 3) + " €"
         : formatEuro(spotEuro);
 
       html += `
@@ -287,8 +272,8 @@ async function chargerActions() {
         : "Date non disponible";
     }
 
-    // Nouvelle tentative si Mastercard est indisponible
-    if (attenteMA) {
+    // Nouvelle tentative si une ou plusieurs actions attendent
+    if (attenteActions) {
       if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
         actionsRetryTimer = setTimeout(
           chargerActions,
@@ -296,8 +281,9 @@ async function chargerActions() {
         );
       } else {
         console.warn(
-          "Mastercard toujours indisponible après 30 secondes."
+          "Certaines actions sont toujours indisponibles après 30 secondes."
         );
+
         actionsRetryStart = null;
       }
     } else {
@@ -307,11 +293,19 @@ async function chargerActions() {
   } catch (error) {
     console.error("Chargement des actions impossible :", error);
 
-    if (updateElement) {
-      updateElement.textContent = "Erreur de chargement des données";
-    }
+    // Nouvelle tentative également en cas d'erreur réseau
+    if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
+      actionsRetryTimer = setTimeout(
+        chargerActions,
+        ACTIONS_RETRY_INTERVAL
+      );
+    } else {
+      if (updateElement) {
+        updateElement.textContent = "Erreur de chargement des données";
+      }
 
-    actionsRetryStart = null;
+      actionsRetryStart = null;
+    }
   }
 }
 
