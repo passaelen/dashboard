@@ -35,6 +35,16 @@ const ACTIONS_CONFIG = [
   { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
 ];
 
+
+const ACTIONS_PAGES = {
+    TTE: "totalenergies.html",
+    BAE: "bae.html",
+    RO: "roche.html",
+    ASML: "asml.html",
+    MA: "mastercard.html",
+    GRSL: "grsl.html"
+};
+
 // Gestion de l'attente des six actions
 let actionsRetryTimer = null;
 let actionsRetryStart = null;
