@@ -12,7 +12,8 @@ const ACTIONS_ATH = {
   BAE: 2360,    // GBp
   RO: 417.80,   // CHF
   ASML: 1741,   // EUR
-  MA: 681.99    // USD
+  MA: 681.99,   // USD
+  GRSL: 0.75    // CAD
 };
 
 // Référentiel des six actions
