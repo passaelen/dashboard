@@ -45,6 +45,16 @@ const ACTIONS_PAGES = {
   GRSL: "grsl.html"
 };
 
+// Pages graphiques des actions
+const ACTIONS_GRAPHIQUES = {
+  TTE: "cours-totalenergies.html",
+  BAE: "cours-bae.html",
+  RO: "cours-roche.html",
+  ASML: "asml-cours.html",
+  MA: "cours-mastercard.html",
+  GRSL: "cours-grsl.html"
+};
+
 // Gestion de l'attente des six actions
 let actionsRetryTimer = null;
 let actionsRetryStart = null;
@@ -62,18 +72,6 @@ function goToPage(element, page) {
 
   window.location.href = page;
 }
-
-
-
-// Pages graphiques des actions
-const ACTIONS_GRAPHIQUES = {
-  TTE: "cours-totalenergies.html",
-  BAE: "cours-bae.html",
-  RO: "cours-roche.html",
-  ASML: "asml-cours.html",
-  MA: "cours-mastercard.html",
-  GRSL: "cours-grsl.html"
-};
 
 
 // --------------------------------------------
@@ -249,35 +247,18 @@ async function chargerActions() {
       // Lien vers la fiche descriptive
       const page = ACTIONS_PAGES[action.ticker];
 
-
       const celluleTicker = `
-  <td
-    class="action-link"
-    onclick="goToPage(this, '${page}')"
-    tabindex="0"
-    role="link"
-    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
-    title="Voir la fiche ${action.ticker}"
-  >
-    ${action.name}
-  </td>
-`;
-
-
-// Lien vers le graphique TradingView
-const pageGraphique = ACTIONS_GRAPHIQUES[action.ticker];
-
-const celluleATH = `
-  <td
-    class="action-link ${classeATH}"
-    onclick="goToPage(this, '${pageGraphique}')"
-    tabindex="0"
-    role="link"
-    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${pageGraphique}'); }"
-    title="Voir le graphique ${action.ticker}"
-  >${formatPourcentage(distanceATH)}</td>
-`;
-
+        <td
+          class="action-link"
+          onclick="goToPage(this, '${page}')"
+          tabindex="0"
+          role="link"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
+          title="Voir la fiche ${action.ticker}"
+        >
+          ${action.name}
+        </td>
+      `;
 
       // Vérification individuelle de chaque action
       if (!row || spotLocal == null || spotEuro == null) {
@@ -320,6 +301,20 @@ const celluleATH = `
         distanceATH > 0 ? "positive" :
         distanceATH < 0 ? "negative" : "";
 
+      // Lien vers le graphique TradingView
+      const pageGraphique = ACTIONS_GRAPHIQUES[action.ticker];
+
+      const celluleATH = `
+        <td
+          class="action-link ${classeATH}"
+          onclick="goToPage(this, '${pageGraphique}')"
+          tabindex="0"
+          role="link"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${pageGraphique}'); }"
+          title="Voir le graphique ${action.ticker}"
+        >${formatPourcentage(distanceATH)}</td>
+      `;
+
       // GRSL : trois décimales en euros
       const affichageSpot = action.ticker === "GRSL"
         ? formatNombre(spotEuro, 3) + " €"
@@ -346,8 +341,6 @@ const celluleATH = `
         </tr>
       `;
     });
-
-
 
     // Affichage du tableau
     tbody.innerHTML = html;
