@@ -9,12 +9,12 @@ const ACTIONS_CSV_URL =
 
 // ATH exprimés dans la devise du cours local
 const ACTIONS_ATH = {
-  TTE: 85.94,   // EUR
-  BAE: 2360,    // GBp
-  RO: 417.80,   // CHF
-  ASML: 1741,   // EUR
-  MA: 681.99,   // USD
-  GRSL: 0.75    // CAD
+  TTE: 85.94,
+  BAE: 2360,
+  RO: 417.80,
+  ASML: 1741,
+  MA: 681.99,
+  GRSL: 0.75
 };
 
 // Devises locales à afficher dans les info-bulles
@@ -75,58 +75,60 @@ function goToPage(element, page) {
 
 
 // --------------------------------------------
-// Lecture CSV : séparateur point-virgule
+// Lecture CSV : séparateur virgule
 // Gestion des champs entre guillemets
 // --------------------------------------------
 
-
 function parseCSVActions(text) {
   const rows = [];
-  const lignes = text.split(/\r?\n/);
+  let row = [];
+  let field = "";
+  let insideQuotes = false;
 
-  lignes.forEach(texteLigne => {
-    if (!texteLigne.trim()) return;
+  // Suppression du BOM éventuel
+  text = text.replace(/^\uFEFF/, "");
 
-    const row = [];
-    let field = "";
-    let insideQuotes = false;
-    let premierSeparateurTrouve = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1];
 
-    for (let i = 0; i < texteLigne.length; i++) {
-      const char = texteLigne[i];
-      const next = texteLigne[i + 1];
+    if (char === '"' && insideQuotes && next === '"') {
+      field += '"';
+      i++;
+    } else if (char === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (char === "," && !insideQuotes) {
+      row.push(field.trim());
+      field = "";
+    } else if (
+      (char === "\n" || char === "\r") &&
+      !insideQuotes
+    ) {
+      if (char === "\r" && next === "\n") i++;
 
-      if (char === '"' && insideQuotes && next === '"') {
-        field += '"';
-        i++;
-      } else if (char === '"') {
-        insideQuotes = !insideQuotes;
-      } else if (
-        !insideQuotes &&
-        (
-          (!premierSeparateurTrouve && char === ";") ||
-          (premierSeparateurTrouve && char === ",")
-        )
-      ) {
-        row.push(field.trim());
-        field = "";
-        premierSeparateurTrouve = true;
-      } else {
-        field += char;
+      row.push(field.trim());
+
+      if (row.some(cell => cell !== "")) {
+        rows.push(row);
       }
-    }
 
+      row = [];
+      field = "";
+    } else {
+      field += char;
+    }
+  }
+
+  if (field !== "" || row.length > 0) {
     row.push(field.trim());
 
     if (row.some(cell => cell !== "")) {
       rows.push(row);
     }
-  });
+  }
 
   return rows;
 }
-
-
 
 
 // --------------------------------------------
@@ -146,6 +148,7 @@ function nombreAction(value) {
   if (cleaned === "") return null;
 
   const number = Number(cleaned);
+
   return Number.isFinite(number) ? number : null;
 }
 
@@ -160,11 +163,13 @@ function formatNombre(value, decimals = 2) {
 
 function formatEuro(value) {
   if (value == null) return "—";
+
   return formatNombre(value, 2) + " €";
 }
 
 function formatPourcentage(value) {
   if (value == null) return "—";
+
   return formatNombre(value, 2) + " %";
 }
 
@@ -189,6 +194,7 @@ function obtenirInfoSpot(ticker, spotLocal) {
 
 function calculDistanceATH(spot, ath) {
   if (spot == null || ath == null || ath <= 0) return null;
+
   return ((spot / ath) - 1) * 100;
 }
 
@@ -278,7 +284,7 @@ async function chargerActions() {
 
         totalPortefeuille += valeur ?? 0;
 
-        console.warn("Cours en attente :", action.ticker);
+        console.warn("Cours en attente :", action.ticker, row);
 
         html += `
           <tr>
