@@ -434,7 +434,6 @@ async function chargerCoursAction() {
             throw new Error("BAE Systems introuvable dans Google Sheets.");
         }
 
-        // Cours local en GBp et cours converti en EUR
         const spotLocal = nombreAction(row[3]);
         const spotEuro = nombreAction(row[4]);
 
@@ -442,11 +441,9 @@ async function chargerCoursAction() {
             throw new Error("Cours BAE momentanément indisponible.");
         }
 
-        // Distance ATH calculée en GBp
         const distanceATH =
             ((spotLocal / ATH_ACTION) - 1) * 100;
 
-        // Cours affiché en euros
         elementCours.textContent = formatEuro(spotEuro);
 
         elementDistance.textContent =
@@ -510,4 +507,3 @@ chargerCoursAction();
 
 </body>
 </html>
-
