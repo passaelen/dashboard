@@ -1,1 +1,116 @@
-<!-- Module Actions - Portefeuille -->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+
+    <title>Portefeuille - Actions</title>
+
+    <link rel="stylesheet" href="../couleurs.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="actions.css">
+</head>
+
+<body>
+
+<div class="container actions-container">
+
+    <header class="header">
+        <div class="header-left">
+            <h2>📈 Actions</h2>
+            <small>Positions · Performance · Distance ATH</small>
+        </div>
+    </header>
+
+    <section class="card actions-card">
+
+        <h3>Suivi des actions</h3>
+
+        <div class="actions-table-wrapper">
+            <table class="actions-table">
+
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Parts</th>
+                        <th>Spot</th>
+                        <th>Gain €</th>
+                        <th>Perf %</th>
+                        <th>Dist. ATH</th>
+                    </tr>
+                </thead>
+
+                <tbody id="actions-body">
+                    <tr>
+                        <td>TTE</td>
+                        <td>0</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>BAE</td>
+                        <td>0</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>RO</td>
+                        <td>0</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>ASML</td>
+                        <td>0</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>MA</td>
+                        <td>0</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>GRSL</td>
+                        <td>845</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="total-line actions-total">
+            <span>Total Actions</span>
+            <span id="actions-total">— €</span>
+        </div>
+
+        <div class="actions-update" id="actions-update">
+            En attente des données…
+        </div>
+
+    </section>
+
+</div>
+
+<script src="actions.js"></script>
+
+</body>
+</html>
+
