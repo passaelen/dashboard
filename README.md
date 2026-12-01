@@ -1,8 +1,8 @@
-💼 Dashboard Or, Argent & ETF
+💼 Dashboard Or, Argent, ETF & Actions
 
 🚀 Aperçu
 
-👉 Dashboard personnel de pilotage patrimonial (Or / Argent / ETF).
+👉 Dashboard personnel de pilotage patrimonial (Or / Argent / ETF / Actions).
 
 📍 Vision patrimoniale actualisée, suivi des performances et lecture des cycles de marché.
 
@@ -10,28 +10,45 @@
 
 ---
 
-📊 Dashboard Or, Argent & ETF
-
-🧭 Description
+📊 1. Description générale
 
 Dashboard personnel de suivi patrimonial permettant de visualiser :
 
-- 🟡 Portefeuille Or (Suisse & Belgique)
-- ⚪ Portefeuille Argent (Suisse)
-- 📈 ETF Monde
-- ⛏️ ETF Minières Seniors & Juniors
-- 🟡 ETF Or
-- ⚪ ETF Argent
-- 🛢️ ETF Pétrole
-- ⚖️ Allocation globale et répartition des actifs
-- 🌡️ Lecture climatique du marché (Ratio Or/Argent)
-- 📊 Indicateurs de marché (Score & Momentum)
-- 📉 BPGDM et signaux combinés
+🟡 Métaux physiques
+
+- Portefeuille Or (Suisse & Belgique)
+- Portefeuille Argent (Suisse)
+
+📈 ETF
+
+- ETF Monde
+- ETF Minières Seniors & Juniors
+- ETF Or
+- ETF Argent
+- ETF Pétrole
+
+📊 Actions
+
+- TotalEnergies
+- BAE Systems
+- Roche
+- ASML
+- Mastercard
+- GR Silver Mining
+
+🧭 Analyse patrimoniale et marchés
+
+- Allocation globale et répartition des actifs
+- Lecture climatique du marché (Ratio Or / Argent)
+- Indicateurs de marché (Score & Momentum)
+- BPGDM et signaux combinés
+- Suivi des distances aux ATH
+- Graphiques historiques des actions
 
 👉 Architecture hybride :
 
 - ⚡ API live → métaux précieux
-- 🧾 Google Sheets → ETF, historique et indicateurs
+- 🧾 Google Sheets → ETF, historique, indicateurs et données des actions
 - 🔗 API TwelveData via proxy serveur → secours pour les prix ETF
 - 🧠 Calculs internes → valorisation, performances, ratios et signaux
 - 💾 localStorage → cache et résilience
@@ -39,9 +56,7 @@ Dashboard personnel de suivi patrimonial permettant de visualiser :
 
 ---
 
-⚙️ Fonctionnalités
-
-📊 1. Tableau de bord patrimonial
+📊 2. Tableau de bord patrimonial
 
 Total global
 
@@ -85,7 +100,7 @@ ETF
 
 ---
 
-⚡ 2. Données en temps réel
+⚡ 3. Données en temps réel
 
 Métaux précieux
 
@@ -109,7 +124,7 @@ ETF
 
 Source principale :
 
-- Google Sheets → dernières clôtures enregistrées.
+Google Sheets → dernières clôtures enregistrées.
 
 Source secondaire :
 
@@ -132,7 +147,7 @@ Catégorie| Actif
 
 ---
 
-📈 3. Graphique d'évolution patrimoniale
+📈 4. Graphique d'évolution patrimoniale
 
 Graphique dynamique basé sur l'historique Google Sheets.
 
@@ -161,7 +176,7 @@ Fonctionnalités
 
 ---
 
-🧠 4. Intelligence intégrée
+🧠 5. Intelligence intégrée
 
 Le dashboard combine plusieurs indicateurs pour proposer une lecture structurée du marché.
 
@@ -171,7 +186,7 @@ Le ratio est calculé à partir des prix des métaux convertis en euros.
 
 Il constitue l'indicateur structurel de la stratégie Or / Argent.
 
-Zones climatiques
+Zones climatiques :
 
 - ❄️ Hibernation
 - 🧊 Zone Nord
@@ -180,7 +195,7 @@ Zones climatiques
 - 🔥 Très chaud
 - 🚨 Extrême
 
-Lecture stratégique
+Lecture stratégique :
 
 - Ratio élevé → accumulation progressive d'argent.
 - Zone de transition → préparation à l'arbitrage.
@@ -197,7 +212,7 @@ Sources :
 - Google Sheets → valeur live et historique.
 - Historique de secours en cas d'indisponibilité de la valeur live.
 
-Lecture stratégique
+Lecture stratégique :
 
 - Zones basses → opportunités potentielles sur les minières.
 - Zones intermédiaires → conservation et observation.
@@ -259,11 +274,11 @@ Les signaux constituent une aide à la lecture du marché et non des ordres d'in
 
 ---
 
-🧭 5. Module Boussole
+🧭 6. Module Boussole
 
 Page indépendante dédiée à la lecture visuelle du ratio Or / Argent.
 
-Fonctionnalités :
+Fonctionnalités
 
 - Affichage du ratio sous forme d'aiguille.
 - Mapping dynamique ratio → angle.
@@ -284,7 +299,7 @@ Avantages :
 
 ---
 
-📊 6. Suivi des performances
+📊 7. Suivi des performances
 
 Métaux physiques
 
@@ -317,7 +332,98 @@ Performance globale
 
 ---
 
-🎛️ 7. Interactions et ergonomie
+📈 8. Module Actions
+
+Module indépendant consacré au suivi d'un panier de six sociétés.
+
+Sociétés suivies
+
+Société| Ticker| ISIN| Devise locale
+TotalEnergies| TTE| FR0000120271| EUR
+BAE Systems| BAE| GB0002634946| GBp
+Roche| RO| CH0012032113| CHF
+ASML| ASML| NL0010273215| EUR
+Mastercard| MA| US57636Q1040| USD
+GR Silver Mining| GRSL| CA36258E1025| CAD
+
+Tableau Actions (Live)
+
+Pour chaque société :
+
+- Nom de la société.
+- Nombre de parts détenues.
+- Cours actuel en euros.
+- Gain ou perte en euros.
+- Performance en pourcentage.
+- Distance par rapport à l'ATH.
+
+Fonctionnalités :
+
+- Actualisation des données depuis Google Sheets.
+- Conversion des cours en euros.
+- Affichage des cours locaux dans les info-bulles pour les devises étrangères.
+- Calcul dynamique de la distance à l'ATH dans la devise locale.
+- Coloration des performances positives et négatives.
+- Totalisation de la valorisation du portefeuille Actions.
+- Gestion des données temporairement indisponibles avec relances automatiques.
+
+📄 Fiches individuelles
+
+Chaque société dispose de sa propre page descriptive :
+
+- "totalenergies.html"
+- "bae.html"
+- "roche.html"
+- "asml.html"
+- "mastercard.html"
+- "grsl.html"
+
+Ces fiches présentent notamment :
+
+- L'identification de la société.
+- Son secteur d'activité.
+- Son modèle économique.
+- Les éléments fondamentaux et chiffres clés.
+- La justification de sa présence dans le panier.
+
+📊 Graphiques historiques TradingView
+
+Chaque société dispose également d'une page graphique dédiée :
+
+- "cours-totalenergies.html"
+- "cours-bae.html"
+- "cours-roche.html"
+- "asml-cours.html"
+- "cours-mastercard.html"
+- "cours-grsl.html"
+
+Fonctionnalités :
+
+- Graphique TradingView intégré directement dans la page.
+- Historique sur une période d'un an.
+- Bougies journalières.
+- Navigation et zoom interactifs.
+- Affichage du cours actuel en euros.
+- Distance à l'ATH calculée dans la devise locale.
+- Affichage de l'ATH de référence.
+- Consultation des plus hauts et plus bas annuels directement sur le graphique.
+- Bouton de retour vers le module Actions.
+
+👉 Les graphiques sont alimentés par TradingView tandis que les cours actuels et les distances ATH proviennent de Google Sheets.
+
+🧭 Philosophie du module Actions
+
+Le panier Actions constitue une poche opportuniste.
+
+L'objectif est de profiter des fortes corrections que les récessions peuvent offrir, puis de réinjecter progressivement les bénéfices réalisés dans l'ETF Monde.
+
+Les actions représentent une étape opportuniste.
+
+L'ETF Monde représente la destination à long terme.
+
+---
+
+🎛️ 9. Interactions et ergonomie
 
 - 🔄 Actualisation manuelle.
 - 🎯 Mode Focus.
@@ -330,23 +436,28 @@ Performance globale
 - Tooltips détaillés.
 - Mise en évidence des performances positives et négatives.
 - Marqueurs des achats sur le graphique.
+- Navigation entre les fiches Actions et leurs graphiques TradingView.
+- Boutons de retour entre les différents modules.
 
 ---
 
-🏗️ 8. Architecture technique
+🏗️ 10. Architecture technique
 
 Sources de données
 
 Source| Utilisation
 "data.js"| Quantités, capitaux investis et portefeuille
 "achats.js"| Historique des achats et marqueurs
-Google Sheets| Historique, ETF, BPGDM, score et momentum
+Google Sheets| Historique, ETF, BPGDM, score, momentum et données Actions
 Gold API| Prix XAU / XAG
 ExchangeRate API| Conversion USD → EUR
 TwelveData| Prix ETF via proxy serveur
+TradingView| Graphiques historiques des actions
 localStorage| Cache des données
 
 Fichiers principaux
+
+Dashboard principal
 
 - "index.html" → dashboard principal et logique de calcul.
 - "data.js" → données patrimoniales.
@@ -354,6 +465,34 @@ Fichiers principaux
 - "couleurs.css" → centralisation des couleurs.
 - "style.css" → interface et présentation.
 - "boussole.html" → module Boussole.
+
+Module Actions
+
+- "actions/actions.html" → tableau de suivi des six actions.
+- "actions/actions.js" → lecture des données, calculs et actualisation.
+- "actions/actions.css" → présentation du module Actions.
+- "actions/README.md" → documentation du module.
+
+Fiches individuelles
+
+- "actions/totalenergies.html"
+- "actions/bae.html"
+- "actions/roche.html"
+- "actions/asml.html"
+- "actions/mastercard.html"
+- "actions/grsl.html"
+
+Graphiques TradingView
+
+- "actions/cours-totalenergies.html"
+- "actions/cours-bae.html"
+- "actions/cours-roche.html"
+- "actions/asml-cours.html"
+- "actions/cours-mastercard.html"
+- "actions/cours-grsl.html"
+
+Infrastructure
+
 - "api/etf-prices.js" → proxy ETF.
 - "sw.js" → service worker.
 - "manifest.json" → configuration PWA.
@@ -364,10 +503,11 @@ Bibliothèques
 - Chart.js → graphiques.
 - JavaScript natif → calculs et interactions.
 - CSS → interface, animations et donuts.
+- TradingView → graphiques financiers intégrés.
 
 ---
 
-🔐 9. Sécurité API
+🔐 11. Sécurité API
 
 Les prix ETF de secours passent par un endpoint serveur :
 
@@ -387,7 +527,7 @@ Configuration Vercel :
 
 ---
 
-🛟 10. Résilience et gestion du cache
+🛟 12. Résilience et gestion du cache
 
 Le dashboard utilise plusieurs mécanismes de cache.
 
@@ -413,11 +553,18 @@ Chargement
 - Actualisation manuelle.
 - Protection contre les appels simultanés à "init()".
 
+Module Actions
+
+- Lecture du CSV publié par Google Sheets.
+- Actualisation des six sociétés.
+- Gestion des cours momentanément indisponibles.
+- Relances automatiques toutes les deux secondes pendant une durée maximale de 30 secondes.
+
 👉 Objectif : maintenir une continuité d'affichage et limiter les dépendances aux services externes.
 
 ---
 
-📱 11. Progressive Web App (PWA)
+📱 13. Progressive Web App (PWA)
 
 Le dashboard intègre les éléments suivants :
 
@@ -431,7 +578,7 @@ Le dashboard intègre les éléments suivants :
 
 ---
 
-⚙️ 12. Optimisations techniques
+⚙️ 14. Optimisations techniques
 
 - Cache DOM avec "setText()".
 - State centralisé.
@@ -439,18 +586,20 @@ Le dashboard intègre les éléments suivants :
 - Cache localStorage.
 - Chargement parallèle des données.
 - Gestion des erreurs API.
-- Animations avec requestAnimationFrame.
+- Animations avec "requestAnimationFrame".
 - Réduction des mises à jour DOM inutiles.
 - Centralisation des couleurs CSS.
 - Proxy serveur pour la clé API TwelveData.
+- Chargement différé et actualisation des données.
+- Navigation indépendante entre les modules.
 
 ---
 
-🎨 13. Gestion des couleurs
+🎨 15. Gestion des couleurs
 
 Centralisation dans "couleurs.css".
 
-Variables dédiées :
+Variables dédiées
 
 - Or Suisse.
 - Or Belgique.
@@ -470,7 +619,7 @@ Variables dédiées :
 
 ---
 
-🚀 14. Évolutions possibles
+🚀 16. Évolutions possibles
 
 - 📩 Alertes automatiques.
 - 📸 Snapshots partageables.
@@ -488,22 +637,22 @@ Ce dashboard est une boussole patrimoniale personnelle.
 
 Il ne s'agit pas simplement de consulter des cours, mais de comprendre la structure du patrimoine et les cycles de marché.
 
-Ses quatre principes :
+Ses quatre principes
 
-- 📍 Lire.
-- 🧭 Comprendre.
-- ⚖️ Ajuster.
-- 🧠 Anticiper.
+📍 Lire.
+
+🧭 Comprendre.
+
+⚖️ Ajuster.
+
+🧠 Anticiper.
 
 Principe fondamental
 
-Ratio = Structure
-
-BPGDM = Timing
-
-Score = Contexte de marché
-
-Momentum = Direction et pression
+- Ratio = Structure
+- BPGDM = Timing
+- Score = Contexte de marché
+- Momentum = Direction et pression
 
 👉 Objectif : ne pas subir le marché, mais s'y positionner avec cohérence.
 
@@ -524,12 +673,12 @@ Momentum = Direction et pression
 - Performance = valorisation actuelle comparée au capital d'achat enregistré.
 - Ratio = calcul dynamique en euros.
 - Boussole = transmission du ratio par URL.
+- Actions = cours, performances et distances ATH alimentés par Google Sheets.
+- Graphiques Actions = historiques TradingView intégrés.
 
----
+Projet : Dashboard personnel Or / Argent / ETF / Actions
 
-Projet : Dashboard personnel Or / Argent / ETF
-
-Architecture : JavaScript / HTML / CSS / Google Sheets / Vercel / Chart.js
+Architecture : JavaScript / HTML / CSS / Google Sheets / Vercel / Chart.js / TradingView
 
 Finalité : Pilotage patrimonial et lecture stratégique des cycles de marché.
 
@@ -545,4 +694,4 @@ La consultation publique de ce dépôt ne constitue pas une autorisation de copi
 
 Toute utilisation, exploitation commerciale ou redistribution nécessite l'autorisation écrite préalable de son auteur.
 
-La méthode personnelle d'interprétation du ratio Or/Argent, notamment la « Boussole climatique Or / Argent », fait également partie de ce travail.
+La méthode personnelle d'interprétation du ratio Or / Argent, notamment la « Boussole climatique Or / Argent », fait également partie de ce travail.
