@@ -17,6 +17,14 @@ const ACTIONS_ATH = {
   GRSL: 0.75    // CAD
 };
 
+// Devises locales à afficher dans les info-bulles
+const ACTIONS_DEVISES = {
+  BAE: { devise: "GBp", decimales: 2 },
+  RO: { devise: "CHF", decimales: 2 },
+  MA: { devise: "USD", decimales: 2 },
+  GRSL: { devise: "CAD", decimales: 4 }
+};
+
 // Référentiel des six actions
 const ACTIONS_CONFIG = [
   { isin: "FR0000120271", ticker: "TTE", name: "Tot.Ener." },
@@ -95,7 +103,6 @@ function nombreAction(value) {
     .replace(/[^\d,.-]/g, "")
     .replace(",", ".");
 
-  // Évite de transformer un texte de chargement en zéro
   if (cleaned === "") return null;
 
   const number = Number(cleaned);
@@ -119,6 +126,20 @@ function formatEuro(value) {
 function formatPourcentage(value) {
   if (value == null) return "—";
   return formatNombre(value, 2) + " %";
+}
+
+
+// --------------------------------------------
+// Info-bulle : cours dans la devise locale
+// --------------------------------------------
+
+function obtenirInfoSpot(ticker, spotLocal) {
+  const config = ACTIONS_DEVISES[ticker];
+
+  if (!config || spotLocal == null) return "";
+
+  return formatNombre(spotLocal, config.decimales)
+    + " " + config.devise;
 }
 
 
@@ -196,13 +217,9 @@ async function chargerActions() {
       if (!row || spotLocal == null || spotEuro == null) {
         attenteActions = true;
 
-        // Conserve la valeur disponible dans le total
         totalPortefeuille += valeur ?? 0;
 
-        console.warn(
-          "Cours en attente :",
-          action.ticker
-        );
+        console.warn("Cours en attente :", action.ticker);
 
         html += `
           <tr>
@@ -242,11 +259,21 @@ async function chargerActions() {
         ? formatNombre(spotEuro, 3) + " €"
         : formatEuro(spotEuro);
 
+      // Info-bulle pour les devises étrangères
+      const infoSpot = obtenirInfoSpot(action.ticker, spotLocal);
+
+      const attributInfoSpot = infoSpot
+        ? `class="spot-tooltip"
+           tabindex="0"
+           data-tooltip="${infoSpot}"
+           aria-label="Cours dans la devise locale : ${infoSpot}"`
+        : "";
+
       html += `
         <tr>
           <td>${action.name}</td>
           <td>${formatNombre(parts, 0)}</td>
-          <td>${affichageSpot}</td>
+          <td ${attributInfoSpot}>${affichageSpot}</td>
           <td class="${classeBenefice}">${formatEuro(benefice)}</td>
           <td class="${classePerformance}">${formatPourcentage(performance)}</td>
           <td class="${classeATH}">${formatPourcentage(distanceATH)}</td>
@@ -293,7 +320,6 @@ async function chargerActions() {
   } catch (error) {
     console.error("Chargement des actions impossible :", error);
 
-    // Nouvelle tentative également en cas d'erreur réseau
     if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
       actionsRetryTimer = setTimeout(
         chargerActions,
