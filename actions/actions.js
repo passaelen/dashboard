@@ -79,50 +79,54 @@ function goToPage(element, page) {
 // Gestion des champs entre guillemets
 // --------------------------------------------
 
+
 function parseCSVActions(text) {
   const rows = [];
-  let row = [];
-  let field = "";
-  let insideQuotes = false;
+  const lignes = text.split(/\r?\n/);
 
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const next = text[i + 1];
+  lignes.forEach(texteLigne => {
+    if (!texteLigne.trim()) return;
 
-    if (char === '"' && insideQuotes && next === '"') {
-      field += '"';
-      i++;
-    } else if (char === '"') {
-      insideQuotes = !insideQuotes;
-    } else if (char === ";" && !insideQuotes) {
-      row.push(field.trim());
-      field = "";
-    } else if ((char === "\n" || char === "\r") && !insideQuotes) {
-      if (char === "\r" && next === "\n") i++;
+    const row = [];
+    let field = "";
+    let insideQuotes = false;
+    let premierSeparateurTrouve = false;
 
-      row.push(field.trim());
+    for (let i = 0; i < texteLigne.length; i++) {
+      const char = texteLigne[i];
+      const next = texteLigne[i + 1];
 
-      if (row.some(cell => cell !== "")) {
-        rows.push(row);
+      if (char === '"' && insideQuotes && next === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        insideQuotes = !insideQuotes;
+      } else if (
+        !insideQuotes &&
+        (
+          (!premierSeparateurTrouve && char === ";") ||
+          (premierSeparateurTrouve && char === ",")
+        )
+      ) {
+        row.push(field.trim());
+        field = "";
+        premierSeparateurTrouve = true;
+      } else {
+        field += char;
       }
-
-      row = [];
-      field = "";
-    } else {
-      field += char;
     }
-  }
 
-  if (field !== "" || row.length > 0) {
     row.push(field.trim());
 
     if (row.some(cell => cell !== "")) {
       rows.push(row);
     }
-  }
+  });
 
   return rows;
 }
+
+
 
 
 // --------------------------------------------
