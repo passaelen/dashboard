@@ -107,3 +107,14 @@
     transform: translateX(-50%) translateY(0);
 }
 
+.retour-actions {
+    display: inline-block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.retour-actions:hover {
+    text-decoration: none;
+    opacity: 0.8;
+}
+
