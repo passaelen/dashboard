@@ -75,7 +75,8 @@ function goToPage(element, page) {
 
 
 // --------------------------------------------
-// Lecture CSV : gestion des champs entre guillemets
+// Lecture CSV : séparateur point-virgule
+// Gestion des champs entre guillemets
 // --------------------------------------------
 
 function parseCSVActions(text) {
@@ -93,11 +94,12 @@ function parseCSVActions(text) {
       i++;
     } else if (char === '"') {
       insideQuotes = !insideQuotes;
-    } else if (char === "," && !insideQuotes) {
+    } else if (char === ";" && !insideQuotes) {
       row.push(field.trim());
       field = "";
     } else if ((char === "\n" || char === "\r") && !insideQuotes) {
       if (char === "\r" && next === "\n") i++;
+
       row.push(field.trim());
 
       if (row.some(cell => cell !== "")) {
@@ -113,7 +115,10 @@ function parseCSVActions(text) {
 
   if (field !== "" || row.length > 0) {
     row.push(field.trim());
-    if (row.some(cell => cell !== "")) rows.push(row);
+
+    if (row.some(cell => cell !== "")) {
+      rows.push(row);
+    }
   }
 
   return rows;
@@ -227,7 +232,10 @@ async function chargerActions() {
 
     rows.forEach(row => {
       const isin = row[1];
-      if (isin) lignes.set(isin, row);
+
+      if (isin) {
+        lignes.set(isin.trim(), row);
+      }
     });
 
     let totalPortefeuille = 0;
