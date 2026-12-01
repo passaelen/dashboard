@@ -113,3 +113,65 @@
     }
 }
 
+
+
+/* =========================================
+   OPTIMISATION AFFICHAGE SMARTPHONE
+   ========================================= */
+
+@media screen and (max-width: 480px) {
+
+    .actions-table-wrapper {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .actions-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    .actions-table th,
+    .actions-table td {
+        padding: 9px 3px;
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    /* Répartition des 6 colonnes */
+    .actions-table th:nth-child(1),
+    .actions-table td:nth-child(1) {
+        width: 23%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: left;
+    }
+
+    .actions-table th:nth-child(2),
+    .actions-table td:nth-child(2) {
+        width: 8%;
+    }
+
+    .actions-table th:nth-child(3),
+    .actions-table td:nth-child(3) {
+        width: 15%;
+    }
+
+    .actions-table th:nth-child(4),
+    .actions-table td:nth-child(4) {
+        width: 15%;
+    }
+
+    .actions-table th:nth-child(5),
+    .actions-table td:nth-child(5) {
+        width: 16%;
+    }
+
+    .actions-table th:nth-child(6),
+    .actions-table td:nth-child(6) {
+        width: 18%;
+    }
+}
+
+
