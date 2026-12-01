@@ -9,6 +9,6 @@ const ACTIONS_ATH = {
 
 
 function calculDistanceATH(spot, ath) {
-    if (!spot || !ath) return null;
+    if (spot == null || ath == null || ath <= 0) return null;
     return ((spot / ath) - 1) * 100;
 }
