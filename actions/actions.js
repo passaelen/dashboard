@@ -1,5 +1,6 @@
+
 // ============================================
-// ACTIONS - PORTFEUILLE
+// ACTIONS - PORTEFEUILLE
 // Source : Google Sheets / onglet Actions
 // ============================================
 
@@ -25,6 +26,14 @@ const ACTIONS_CONFIG = [
   { isin: "US57636Q1040", ticker: "MA", name: "Mastercard" },
   { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
 ];
+
+// Gestion de l'attente Mastercard
+let actionsRetryTimer = null;
+let actionsRetryStart = null;
+
+const ACTIONS_RETRY_INTERVAL = 2000;
+const ACTIONS_RETRY_MAX = 30000;
+
 
 // --------------------------------------------
 // Lecture CSV : gestion des champs entre guillemets
@@ -71,6 +80,7 @@ function parseCSVActions(text) {
   return rows;
 }
 
+
 // --------------------------------------------
 // Conversion des nombres au format belge
 // --------------------------------------------
@@ -84,6 +94,9 @@ function nombreAction(value) {
     .replace(/\s/g, "")
     .replace(/[^\d,.-]/g, "")
     .replace(",", ".");
+
+  // Évite de transformer "Chargement en cours" en zéro
+  if (cleaned === "") return null;
 
   const number = Number(cleaned);
   return Number.isFinite(number) ? number : null;
@@ -108,6 +121,7 @@ function formatPourcentage(value) {
   return formatNombre(value, 2) + " %";
 }
 
+
 // --------------------------------------------
 // Calcul de la distance à l'ATH
 // --------------------------------------------
@@ -119,52 +133,7 @@ function calculDistanceATH(spot, ath) {
 
 
 // --------------------------------------------
-// Lecture CSV avec nouvelles tentatives
-// --------------------------------------------
-
-async function chargerCSVAvecRetry(maxTentatives = 3) {
-  for (let tentative = 1; tentative <= maxTentatives; tentative++) {
-    const url = ACTIONS_CSV_URL + "&t=" + Date.now();
-
-    const response = await fetch(url, {
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("Erreur HTTP " + response.status);
-    }
-
-    const csvText = await response.text();
-    const rows = parseCSVActions(csvText);
-
-    const ligneMA = rows.find(row => row[1] === "US57636Q1040");
-
-    // On vérifie que les deux cours de Mastercard sont disponibles
-    if (
-      ligneMA &&
-      nombreAction(ligneMA[3]) != null &&
-      nombreAction(ligneMA[4]) != null
-    ) {
-      return rows;
-    }
-
-    console.warn("Mastercard indisponible, tentative", tentative);
-
-    if (tentative < maxTentatives) {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-    }
-  }
-
-  throw new Error("Mastercard indisponible après 3 tentatives.");
-}
-
-
-
-
-
-
-// --------------------------------------------
-// Affichage du tableau
+// Affichage et actualisation du tableau
 // --------------------------------------------
 
 async function chargerActions() {
@@ -177,10 +146,29 @@ async function chargerActions() {
     return;
   }
 
-  try {
-    const rows = await chargerCSVAvecRetry();
+  if (actionsRetryTimer) {
+    clearTimeout(actionsRetryTimer);
+    actionsRetryTimer = null;
+  }
 
-    
+  if (actionsRetryStart === null) {
+    actionsRetryStart = Date.now();
+  }
+
+  let attenteMA = false;
+
+  try {
+    const response = await fetch(
+      ACTIONS_CSV_URL + "&t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("Erreur HTTP " + response.status);
+    }
+
+    const csvText = await response.text();
+    const rows = parseCSVActions(csvText);
 
     // Recherche des lignes par ISIN
     const lignes = new Map();
@@ -196,6 +184,23 @@ async function chargerActions() {
     ACTIONS_CONFIG.forEach(action => {
       const row = lignes.get(action.isin);
 
+      // Mastercard absente du CSV
+      if (!row && action.ticker === "MA") {
+        attenteMA = true;
+
+        html += `
+          <tr>
+            <td>⏳ Mastercard</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        `;
+        return;
+      }
+
       if (!row) {
         console.warn("ISIN introuvable :", action.isin);
         return;
@@ -209,9 +214,29 @@ async function chargerActions() {
       const valeur = nombreAction(row[7]);
       const performance = nombreAction(row[8]);
 
+      // Mastercard encore en cours de chargement
+      if (
+        action.ticker === "MA" &&
+        (spotLocal == null || spotEuro == null)
+      ) {
+        attenteMA = true;
+
+        html += `
+          <tr>
+            <td>⏳ Mastercard</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        `;
+        return;
+      }
+
       totalPortefeuille += valeur ?? 0;
 
-      // Le cours local est utilisé pour le calcul de la distance ATH.
+      // Calcul de la distance ATH avec le cours local
       const ath = ACTIONS_ATH[action.ticker];
       const distanceATH = calculDistanceATH(spotLocal, ath);
 
@@ -227,15 +252,16 @@ async function chargerActions() {
         distanceATH > 0 ? "positive" :
         distanceATH < 0 ? "negative" : "";
 
+      // GRSL : trois décimales en euros
+      const affichageSpot = action.ticker === "GRSL"
+        ? (spotEuro == null ? "—" : formatNombre(spotEuro, 3) + " €")
+        : formatEuro(spotEuro);
+
       html += `
         <tr>
           <td>${action.name}</td>
           <td>${formatNombre(parts, 0)}</td>
-          <td>
-              ${action.ticker === "GRSL"
-              ? formatNombre(spotEuro, 3) + " €"
-              : formatEuro(spotEuro)}
-          </td>
+          <td>${affichageSpot}</td>
           <td class="${classeBenefice}">${formatEuro(benefice)}</td>
           <td class="${classePerformance}">${formatPourcentage(performance)}</td>
           <td class="${classeATH}">${formatPourcentage(distanceATH)}</td>
@@ -243,13 +269,14 @@ async function chargerActions() {
       `;
     });
 
+    // Affichage du tableau
     tbody.innerHTML = html;
 
     if (totalElement) {
       totalElement.textContent = formatEuro(totalPortefeuille);
     }
 
-    // Recherche de la date de mise à jour dans le CSV
+    // Recherche de la date de mise à jour
     const dateRow = rows.find(row =>
       row[0] && row[0].includes("Dernière mise à jour")
     );
@@ -260,14 +287,34 @@ async function chargerActions() {
         : "Date non disponible";
     }
 
+    // Nouvelle tentative si Mastercard est indisponible
+    if (attenteMA) {
+      if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
+        actionsRetryTimer = setTimeout(
+          chargerActions,
+          ACTIONS_RETRY_INTERVAL
+        );
+      } else {
+        console.warn(
+          "Mastercard toujours indisponible après 30 secondes."
+        );
+        actionsRetryStart = null;
+      }
+    } else {
+      actionsRetryStart = null;
+    }
+
   } catch (error) {
     console.error("Chargement des actions impossible :", error);
 
     if (updateElement) {
       updateElement.textContent = "Erreur de chargement des données";
     }
+
+    actionsRetryStart = null;
   }
 }
+
 
 // --------------------------------------------
 // Lancement
