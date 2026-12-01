@@ -17,12 +17,12 @@ const ACTIONS_ATH = {
 
 // Référentiel des six actions
 const ACTIONS_CONFIG = [
-  { isin: "FR0000120271", ticker: "TTE", name: "TotalEnergies" },
-  { isin: "GB0002634946", ticker: "BAE", name: "BAE Systems" },
+  { isin: "FR0000120271", ticker: "TTE", name: "Tot.Ener." },
+  { isin: "GB0002634946", ticker: "BAE", name: "BAE Sys." },
   { isin: "CH0012032113", ticker: "RO", name: "Roche" },
   { isin: "NL0010273215", ticker: "ASML", name: "ASML" },
   { isin: "US57636Q1040", ticker: "MA", name: "Mastercard" },
-  { isin: "CA36258E1025", ticker: "GRSL", name: "GR Silver Mining" }
+  { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
 ];
 
 // --------------------------------------------
