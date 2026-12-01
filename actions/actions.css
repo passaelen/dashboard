@@ -1,4 +1,3 @@
-
 /* =========================================
    ACTIONS - STYLES SPECIFIQUES
    Hérite de style.css et couleurs.css
@@ -8,13 +7,13 @@
 .actions-card {
     width: 100%;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 /* Zone du tableau */
 .actions-table-wrapper {
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
 }
 
 /* Tableau */
