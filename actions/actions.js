@@ -117,6 +117,52 @@ function calculDistanceATH(spot, ath) {
   return ((spot / ath) - 1) * 100;
 }
 
+
+// --------------------------------------------
+// Lecture CSV avec nouvelles tentatives
+// --------------------------------------------
+
+async function chargerCSVAvecRetry(maxTentatives = 3) {
+  for (let tentative = 1; tentative <= maxTentatives; tentative++) {
+    const url = ACTIONS_CSV_URL + "&t=" + Date.now();
+
+    const response = await fetch(url, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Erreur HTTP " + response.status);
+    }
+
+    const csvText = await response.text();
+    const rows = parseCSVActions(csvText);
+
+    const ligneMA = rows.find(row => row[1] === "US57636Q1040");
+
+    // On vérifie que les deux cours de Mastercard sont disponibles
+    if (
+      ligneMA &&
+      nombreAction(ligneMA[3]) != null &&
+      nombreAction(ligneMA[4]) != null
+    ) {
+      return rows;
+    }
+
+    console.warn("Mastercard indisponible, tentative", tentative);
+
+    if (tentative < maxTentatives) {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+  }
+
+  throw new Error("Mastercard indisponible après 3 tentatives.");
+}
+
+
+
+
+
+
 // --------------------------------------------
 // Affichage du tableau
 // --------------------------------------------
@@ -132,16 +178,9 @@ async function chargerActions() {
   }
 
   try {
-    const response = await fetch(ACTIONS_CSV_URL, {
-      cache: "no-store"
-    });
+    const rows = await chargerCSVAvecRetry();
 
-    if (!response.ok) {
-      throw new Error("Erreur HTTP " + response.status);
-    }
-
-    const csvText = await response.text();
-    const rows = parseCSVActions(csvText);
+    
 
     // Recherche des lignes par ISIN
     const lignes = new Map();
@@ -172,9 +211,7 @@ async function chargerActions() {
 
       totalPortefeuille += valeur ?? 0;
 
-      // GRSL : le fichier donne son cours en euros,
-      // alors que son ATH de référence est en CAD.
-      // On ne calcule donc pas sa distance ATH ici.
+      // Le cours local est utilisé pour le calcul de la distance ATH.
       const ath = ACTIONS_ATH[action.ticker];
       const distanceATH = calculDistanceATH(spotLocal, ath);
 
