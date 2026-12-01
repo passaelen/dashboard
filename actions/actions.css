@@ -1,152 +1,61 @@
 
-/* ===== MODULE ACTIONS ===== */
+/* =========================================
+   ACTIONS - STYLES SPECIFIQUES
+   Hérite de style.css et couleurs.css
+   ========================================= */
 
-.actions-container {
-    max-width: 900px;
-}
-
+/* Carte Actions */
 .actions-card {
-    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-.actions-card h3 {
-    margin-top: 2px;
-    margin-bottom: 8px;
-}
-
+/* Zone du tableau */
 .actions-table-wrapper {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
+/* Tableau */
 .actions-table {
     width: 100%;
     table-layout: fixed;
-    font-size: 12px;
 }
 
-.actions-table th {
-    padding: 10px 4px;
-    font-size: 10px;
-    letter-spacing: 0.4px;
-}
-
-.actions-table td {
-    padding: 10px 4px;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Nom */
-.actions-table th:nth-child(1),
-.actions-table td:nth-child(1) {
+/* Première colonne : noms des sociétés */
+.actions-table th:first-child,
+.actions-table td:first-child {
     text-align: left;
-    width: 19%;
 }
 
-/* Parts */
+/* Deuxième colonne : nombre de parts */
 .actions-table th:nth-child(2),
 .actions-table td:nth-child(2) {
     text-align: center;
-    width: 10%;
 }
 
-/* Valeurs numériques */
+/* Colonnes numériques */
 .actions-table th:nth-child(n+3),
 .actions-table td:nth-child(n+3) {
     text-align: right;
 }
 
-/* Performances */
-.actions-table .positive {
-    color: var(--perf-positive);
-}
-
-.actions-table .negative {
-    color: var(--perf-negative);
+/* Nombres alignés */
+.actions-table td {
+    font-variant-numeric: tabular-nums;
 }
 
 /* Total */
 .actions-total {
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
-/* Mise à jour */
+/* Date de mise à jour */
 .actions-update {
-    margin-top: 8px;
+    margin-top: 10px;
     text-align: right;
-    font-size: 10px;
-    color: #94a3b8;
-    opacity: 0.7;
+    font-size: 11px;
+    color: #9ca3af;
+    opacity: 0.8;
 }
-
-/* Mobile */
-@media (max-width: 600px) {
-
-    .actions-card {
-        padding: 8px 6px;
-    }
-
-    .actions-table {
-        font-size: 10px;
-    }
-
-    .actions-table th {
-        font-size: 9px;
-        padding: 8px 2px;
-        letter-spacing: 0;
-    }
-
-    .actions-table td {
-        font-size: 10px;
-        padding: 10px 2px;
-    }
-
-    .actions-table th:nth-child(1),
-    .actions-table td:nth-child(1) {
-        width: 16%;
-    }
-
-    .actions-table th:nth-child(2),
-    .actions-table td:nth-child(2) {
-        width: 9%;
-    }
-}
-
-
-
-
-/* =========================================
-   AFFICHAGE SMARTPHONE - ACTIONS
-   Priorité à la lisibilité
-   ========================================= */
-
-@media screen and (max-width: 480px) {
-
-    .actions-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .actions-table {
-        width: 100%;
-        min-width: 650px;
-        table-layout: auto;
-    }
-
-    .actions-table th,
-    .actions-table td {
-        padding: 14px 9px;
-        font-size: 13px;
-        white-space: nowrap;
-    }
-
-    .actions-table th:first-child,
-    .actions-table td:first-child {
-        text-align: left;
-        min-width: 125px;
-    }
-}
-
-
