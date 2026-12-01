@@ -27,7 +27,7 @@ const ACTIONS_DEVISES = {
 
 // Référentiel des six actions
 const ACTIONS_CONFIG = [
-  { isin: "FR0000120271", ticker: "TTE", name: "Tot.Ener." },
+  { isin: "FR0000120271", ticker: "TTE", name: "Tot.Energ." },
   { isin: "GB0002634946", ticker: "BAE", name: "BAE Sys." },
   { isin: "CH0012032113", ticker: "RO", name: "Roche" },
   { isin: "NL0010273215", ticker: "ASML", name: "ASML" },
