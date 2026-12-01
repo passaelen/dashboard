@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GR Silver Mining - Cours</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .cours-card {
+            margin-top: 20px;
+        }
+
+        .cours-reperes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .repere {
+            padding: 16px;
+            border-radius: 10px;
+            background: var(--card-bg, rgba(255,255,255,0.04));
+            border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+        }
+
+        .repere small {
+            display: block;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .repere strong {
+            font-size: 1.25rem;
+        }
+
+        .graphique-container {
+            width: 100%;
+            height: 550px;
+            margin-top: 20px;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .graphique-container iframe {
+            width: 100%;
+            height: 100%;
+        }
+
+        .note-cours {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .cours-reperes {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .repere {
+                padding: 12px;
+            }
+
+            .repere strong {
+                font-size: 1rem;
+            }
+
+            .graphique-container {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="header-left">
+            <h2>🥈 GR Silver Mining</h2>
+            <small>GRSL · TSX Venture Exchange · CAD</small>
+        </div>
+
+        <div class="header-right">
+            <a href="actions.html" class="badge">← Retour</a>
+        </div>
+    </div>
+
+    <div class="card highlight">
+        <h3>📊 Suivi du cours</h3>
+        <p>
+            Évolution du cours de GR Silver Mining sur une période d'un an.
+            Le graphique affiche la cotation canadienne en CAD.
+        </p>
+
+        <div class="cours-reperes">
+            <div class="repere">
+                <small>Cours actuel · EUR</small>
+                <strong id="coursActuel">Chargement...</strong>
+            </div>
+
+            <div class="repere">
+                <small>Distance à l'ATH · CAD</small>
+                <strong id="distanceATH">Chargement...</strong>
+            </div>
+
+            <div class="repere">
+                <small>ATH de référence</small>
+                <strong>0,7500 CAD</strong>
+            </div>
+
+            <div class="repere">
+                <small>ISIN</small>
+                <strong>CA36258E1025</strong>
+            </div>
+        </div>
+
+        <p class="note-cours">
+            Le cours actuel et la distance à l'ATH proviennent du tableau
+            de suivi du portefeuille. La distance est calculée à partir
+            du cours local en CAD.
+        </p>
+    </div>
+
+    <div class="card cours-card">
+        <h3>📈 Graphique TradingView · 1 an</h3>
+
+        <div class="graphique-container">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+                <div class="tradingview-widget-container__widget"
+                     style="height:calc(100% - 32px);width:100%">
+                </div>
+
+                <div class="tradingview-widget-copyright">
+                    <a href="https://www.tradingview.com/symbols/TSXV-GRSL/"
+                       rel="noopener"
+                       target="_blank">
+                        <span class="blue-text">GRSL chart by TradingView</span>
+                    </a>
+                </div>
+
+                <script
+                    type="text/javascript"
+                    src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+                    async>
+                {
+                    "autosize": true,
+                    "symbol": "TSXV:GRSL",
+                    "interval": "D",
+                    "timezone": "Europe/Brussels",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "fr",
+                    "allow_symbol_change": false,
+                    "calendar": false,
+                    "support_host": "https://www.tradingview.com"
+                }
+                </script>
+            </div>
+        </div>
+
+        <p class="note-cours">
+            Graphique fourni par TradingView. Les données affichées peuvent
+            différer légèrement du cours utilisé dans le portefeuille
+            selon les délais de cotation et les sources de données.
+        </p>
+    </div>
+
+</div>
+
+<script>
+const ACTIONS_CSV_URL =
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
+
+const GRSL_ISIN = "CA36258E1025";
+const GRSL_ATH = 0.75;
+
+function parseCSVActions(text) {
+    const lignes = [];
+    let ligne = [];
+    let cellule = "";
+    let dansGuillemets = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const caractere = text[i];
+        const suivant = text[i + 1];
+
+        if (caractere === '"') {
+            if (dansGuillemets && suivant === '"') {
+                cellule += '"';
+                i++;
+            } else {
+                dansGuillemets = !dansGuillemets;
+            }
+        } else if (caractere === "," && !dansGuillemets) {
+            ligne.push(cellule.trim());
+            cellule = "";
+        } else if (
+            (caractere === "\n" || caractere === "\r") &&
+            !dansGuillemets
+        ) {
+            if (caractere === "\r" && suivant === "\n") i++;
+
+            ligne.push(cellule.trim());
+
+            if (ligne.some(valeur => valeur !== "")) {
+                lignes.push(ligne);
+            }
+
+            ligne = [];
+            cellule = "";
+        } else {
+            cellule += caractere;
+        }
+    }
+
+    ligne.push(cellule.trim());
+
+    if (ligne.some(valeur => valeur !== "")) {
+        lignes.push(ligne);
+    }
+
+    return lignes;
+}
+
+function nombreAction(valeur) {
+    if (valeur === null || valeur === undefined || valeur === "") {
+        return null;
+    }
+
+    const nettoye = String(valeur)
+        .replace(/\u00A0/g, "")
+        .replace(/\s/g, "")
+        .replace(",", ".")
+        .replace(/[^\d.-]/g, "");
+
+    if (nettoye === "" || nettoye === "-" || nettoye === ".") {
+        return null;
+    }
+
+    const nombre = Number(nettoye);
+
+    return Number.isFinite(nombre) ? nombre : null;
+}
+
+function formatNombre(valeur, decimales = 2) {
+    if (valeur === null || !Number.isFinite(valeur)) return "—";
+
+    return valeur.toLocaleString("fr-BE", {
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: decimales
+    });
+}
+
+function formatEuro(valeur) {
+    if (valeur === null || !Number.isFinite(valeur)) return "—";
+
+    return valeur.toLocaleString("fr-BE", {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3
+    });
+}
+
+function calculDistanceATH(spot, ath) {
+    if (spot === null || ath === null || ath <= 0) return null;
+    return ((spot / ath) - 1) * 100;
+}
+
+function afficherCours(csv) {
+    const lignes = parseCSVActions(csv);
+
+    const action = lignes.find(
+        ligne => ligne[1] &&
+        ligne[1].trim().toUpperCase() === GRSL_ISIN
+    );
+
+    if (!action) return false;
+
+    // Colonne D : cours local CAD
+    const spotLocal = nombreAction(action[3]);
+
+    // Colonne E : cours converti en EUR
+    const spotEuro = nombreAction(action[4]);
+
+    if (spotLocal === null || spotEuro === null) {
+        return false;
+    }
+
+    const distance = calculDistanceATH(spotLocal, GRSL_ATH);
+
+    document.getElementById("coursActuel").textContent =
+        formatEuro(spotEuro);
+
+    const elementDistance = document.getElementById("distanceATH");
+
+    if (distance !== null) {
+        elementDistance.textContent =
+            (distance > 0 ? "+" : "") +
+            formatNombre(distance, 2) +
+            " %";
+
+        elementDistance.style.color =
+            distance < 0 ? "#ef4444" : "#22c55e";
+    } else {
+        elementDistance.textContent = "—";
+    }
+
+    return true;
+}
+
+async function chargerCours() {
+    try {
+        const reponse = await fetch(
+            ACTIONS_CSV_URL + "&t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!reponse.ok) {
+            throw new Error("Erreur de chargement CSV");
+        }
+
+        const csv = await reponse.text();
+
+        return afficherCours(csv);
+
+    } catch (erreur) {
+        console.error("Erreur chargement GRSL :", erreur);
+        return false;
+    }
+}
+
+async function chargerAvecRelances() {
+    for (let tentative = 0; tentative < 15; tentative++) {
+        const succes = await chargerCours();
+
+        if (succes) return;
+
+        if (tentative < 14) {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    }
+
+    document.getElementById("coursActuel").textContent = "Indisponible";
+    document.getElementById("distanceATH").textContent = "Indisponible";
+}
+
+chargerAvecRelances();
+</script>
+
+</body>
+</html>
