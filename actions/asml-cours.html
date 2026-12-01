@@ -1,381 +1,113 @@
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASML - Historique du cours</title>
-<link rel="stylesheet" href="../style.css">
-
-<style>
-/* PAGE COURS ASML */
-
-.course-intro {
-    margin-bottom: 16px;
-    color: #94a3b8;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.course-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.course-stat {
-    min-width: 0;
-    padding: 16px;
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px solid rgba(148, 163, 184, 0.15);
-    border-radius: 10px;
-}
-
-.course-stat small {
-    display: block;
-    color: #94a3b8;
-    font-size: 12px;
-    margin-bottom: 8px;
-}
-
-.course-stat strong {
-    display: block;
-    color: #f8fafc;
-    font-size: 21px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.course-stat .sub-info {
-    display: block;
-    margin-top: 6px;
-    color: #94a3b8;
-    font-size: 11px;
-}
-
-.course-positive {
-    color: #4ade80 !important;
-}
-
-.course-negative {
-    color: #f87171 !important;
-}
-
-.course-neutral {
-    color: #38bdf8 !important;
-}
-
-.chart-card {
-    padding: 12px;
-    overflow: hidden;
-}
-
-.chart-container {
-    width: 100%;
-    height: 600px;
-}
-
-.chart-container .tradingview-widget-container,
-.chart-container .tradingview-widget-container__widget {
-    width: 100%;
-    height: 100%;
-}
-
-.chart-note {
-    margin-top: 12px;
-    color: #94a3b8;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.reference-line {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 12px;
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-.reference-line span {
-    display: inline-block;
-    width: 24px;
-    height: 2px;
-    background: #f59e0b;
-}
-
-@media (max-width: 600px) {
-    .course-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .course-stat {
-        padding: 13px;
-    }
-
-    .course-stat strong {
-        font-size: 18px;
-    }
-
-    .chart-container {
-        height: 480px;
-    }
-}
-
-@media (max-width: 360px) {
-    .course-grid {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <!-- HEADER -->
-    <div class="header">
-        <div class="header-left">
-            <h2>🔬 ASML</h2>
-            <small>Semi-conducteurs · Lithographie · Technologie</small>
-        </div>
-
-        <div class="header-right">
-            <a href="actions.html" class="badge">← Retour</a>
-        </div>
-    </div>
-
-    <!-- IDENTIFICATION -->
-    <div class="card highlight">
-        <small style="color:#38bdf8;">HISTORIQUE DU COURS · EURONEXT AMSTERDAM</small>
-
-        <h2 style="margin-top:6px;">ASML Holding N.V.</h2>
-
-        <div style="color:#94a3b8;">
-            Cotation en euros · Euronext Amsterdam
-        </div>
-
-        <div style="margin-top:12px; color:#94a3b8;">
-            Ticker : ASML
-            &nbsp;·&nbsp;
-            ISIN : NL0010273215
-            &nbsp;·&nbsp;
-            Devise : EUR
-        </div>
-    </div>
-
-    <!-- INDICATEURS -->
-    <div class="card">
-        <h3>📊 Repères de marché</h3>
-
-        <div class="course-grid">
-
-            <div class="course-stat">
-                <small>Cours actuel</small>
-                <strong id="cours-actuel">Chargement...</strong>
-                <span class="sub-info">Source : Google Sheets</span>
-            </div>
-
-            <div class="course-stat">
-                <small>ATH de référence</small>
-                <strong>1 741,00 €</strong>
-                <span class="sub-info">30 juin 2026</span>
-            </div>
-
-            <div class="course-stat">
-                <small>Distance ATH</small>
-                <strong id="distance-ath">--</strong>
-                <span class="sub-info">Calculée depuis le cours actuel</span>
-            </div>
-
-            <div class="course-stat">
-                <small>Plus haut sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
-            </div>
-
-            <div class="course-stat">
-                <small>Plus bas sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
-            </div>
-
-            <div class="course-stat">
-                <small>Période affichée</small>
-                <strong>1 an</strong>
-                <span class="sub-info">Bougies journalières</span>
-            </div>
-
-        </div>
-
-        <div class="chart-note" id="statut-cours">
-            Actualisation des données en cours...
-        </div>
-    </div>
-
-    <!-- GRAPHIQUE TRADINGVIEW -->
-    <div class="card">
-        <h3>📈 Évolution historique du cours</h3>
-
-        <p class="course-intro">
-            Graphique interactif sur un an. Tu peux zoomer, déplacer
-            le graphique, changer d'unité de temps et consulter les
-            cours historiques.
-        </p>
-
-        <div class="chart-card">
-            <div class="chart-container">
-
-                <!-- TradingView Widget BEGIN -->
-                <div class="tradingview-widget-container"
-                     style="height:100%;width:100%;">
-
-                    <div class="tradingview-widget-container__widget"
-                         style="height:calc(100% - 32px);width:100%;">
-                    </div>
-
-                    <div class="tradingview-widget-copyright">
-                        <a href="https://www.tradingview.com/symbols/EURONEXT-ASML/"
-                           rel="noopener nofollow"
-                           target="_blank">
-                            <span style="color:#38bdf8;">ASML chart</span>
-                        </a>
-                        <span style="color:#94a3b8;"> by TradingView</span>
-                    </div>
-
-                    <script
-                        type="text/javascript"
-                        src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
-                        async>
-                    {
-                        "autosize": true,
-                        "symbol": "EURONEXT:ASML",
-                        "interval": "D",
-                        "range": "12M",
-                        "timezone": "Europe/Brussels",
-                        "theme": "dark",
-                        "style": "1",
-                        "locale": "fr",
-                        "allow_symbol_change": false,
-                        "calendar": false,
-                        "hide_side_toolbar": false,
-                        "hide_top_toolbar": false,
-                        "hide_legend": false,
-                        "hide_volume": false,
-                        "withdateranges": true,
-                        "save_image": false,
-                        "details": false,
-                        "hotlist": false,
-                        "support_host": "https://www.tradingview.com"
-                    }
-                    </script>
-
-                </div>
-                <!-- TradingView Widget END -->
-
-            </div>
-        </div>
-
-        <div class="reference-line">
-            <span></span>
-            ATH de référence : 1 741,00 €
-        </div>
-
-        <p class="chart-note">
-            Le graphique TradingView permet de visualiser les niveaux
-            historiques. La ligne de référence ATH est indiquée ici
-            séparément : elle n'est pas tracée automatiquement dans
-            le graphique intégré.
-        </p>
-    </div>
-
-    <!-- INFORMATION -->
-    <div class="card">
-        <h3>ℹ️ À propos des données</h3>
-
-        <p class="course-intro">
-            Le cours actuel et la distance à l'ATH sont alimentés par
-            le tableau Google Sheets du portefeuille.
-        </p>
-
-        <p class="course-intro">
-            Le graphique historique est fourni par TradingView.
-            Les plus haut et plus bas sur un an peuvent être identifiés
-            directement en parcourant les bougies du graphique.
-        </p>
-
-        <p class="course-intro">
-            Les cotations peuvent présenter un léger décalage selon
-            les conditions de diffusion des données de marché.
-        </p>
-    </div>
-
-</div>
-
-<script>
 /* =========================================
    DONNÉES GOOGLE SHEETS
+   Même logique que actions.js
 ========================================= */
 
-const URL_ACTIONS_CSV =
+const ACTIONS_CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
 const ISIN_ASML = "NL0010273215";
-const ATH_ASML = 1741.00;
+const ATH_ASML = 1741;
+
+let asmlRetryTimer = null;
+let asmlRetryStart = null;
+
+const ASML_RETRY_INTERVAL = 2000;
+const ASML_RETRY_MAX = 30000;
 
 
 /* =========================================
-   OUTILS
+   LECTURE CSV
+   Reprise exacte du parseur actions.js
 ========================================= */
 
-function lireLigneCSV(ligne) {
-    const result = [];
-    let valeur = "";
-    let entreGuillemets = false;
+function parseCSVActions(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let insideQuotes = false;
 
-    for (let i = 0; i < ligne.length; i++) {
-        const caractere = ligne[i];
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
 
-        if (caractere === '"') {
-            if (entreGuillemets && ligne[i + 1] === '"') {
-                valeur += '"';
-                i++;
-            } else {
-                entreGuillemets = !entreGuillemets;
+        if (char === '"' && insideQuotes && next === '"') {
+            field += '"';
+            i++;
+        } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+            row.push(field.trim());
+            field = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+            if (char === "\r" && next === "\n") i++;
+
+            row.push(field.trim());
+
+            if (row.some(cell => cell !== "")) {
+                rows.push(row);
             }
-        } else if (caractere === "," && !entreGuillemets) {
-            result.push(valeur);
-            valeur = "";
+
+            row = [];
+            field = "";
         } else {
-            valeur += caractere;
+            field += char;
         }
     }
 
-    result.push(valeur);
-    return result;
-}
+    if (field !== "" || row.length > 0) {
+        row.push(field.trim());
 
-
-function convertirNombre(valeur) {
-    if (valeur === undefined || valeur === null || valeur === "") {
-        return null;
+        if (row.some(cell => cell !== "")) {
+            rows.push(row);
+        }
     }
 
-    const nombre = Number(
-        String(valeur).trim().replace(/\s/g, "").replace(",", ".")
-    );
-
-    return Number.isFinite(nombre) ? nombre : null;
+    return rows;
 }
 
 
-function formaterEuro(valeur) {
-    return valeur.toLocaleString("fr-BE", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }) + " €";
+/* =========================================
+   CONVERSION DES NOMBRES
+   Reprise exacte de actions.js
+========================================= */
+
+function nombreAction(value) {
+    if (value == null || value === "") return null;
+
+    const cleaned = String(value)
+        .replace(/\u202f/g, "")
+        .replace(/\u00a0/g, "")
+        .replace(/\s/g, "")
+        .replace(/[^\d,.-]/g, "")
+        .replace(",", ".");
+
+    if (cleaned === "") return null;
+
+    const number = Number(cleaned);
+
+    return Number.isFinite(number) ? number : null;
+}
+
+
+/* =========================================
+   FORMATAGE
+========================================= */
+
+function formatNombre(value, decimals = 2) {
+    if (value == null) return "—";
+
+    return new Intl.NumberFormat("fr-BE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    }).format(value);
+}
+
+function formatEuro(value) {
+    if (value == null) return "—";
+
+    return formatNombre(value, 2) + " €";
 }
 
 
@@ -385,54 +117,70 @@ function formaterEuro(valeur) {
 
 async function chargerCoursASML() {
 
-    const elementCours = document.getElementById("cours-actuel");
-    const elementDistance = document.getElementById("distance-ath");
-    const elementStatut = document.getElementById("statut-cours");
+    const elementCours =
+        document.getElementById("cours-actuel");
+
+    const elementDistance =
+        document.getElementById("distance-ath");
+
+    const elementStatut =
+        document.getElementById("statut-cours");
+
+    if (asmlRetryTimer) {
+        clearTimeout(asmlRetryTimer);
+        asmlRetryTimer = null;
+    }
+
+    if (asmlRetryStart === null) {
+        asmlRetryStart = Date.now();
+    }
 
     try {
 
-        const reponse = await fetch(URL_ACTIONS_CSV, {
-            cache: "no-store"
-        });
-
-        if (!reponse.ok) {
-            throw new Error("Impossible de récupérer le tableau.");
-        }
-
-        const texte = await reponse.text();
-
-        const lignes = texte
-            .trim()
-            .split(/\r?\n/)
-            .map(lireLigneCSV);
-
-        const ligneASML = lignes.find((ligne, index) =>
-            index > 0 && ligne[1]?.trim() === ISIN_ASML
+        const response = await fetch(
+            ACTIONS_CSV_URL + "&t=" + Date.now(),
+            { cache: "no-store" }
         );
 
-        if (!ligneASML) {
-            throw new Error("ASML introuvable dans le tableau.");
+        if (!response.ok) {
+            throw new Error("Erreur HTTP " + response.status);
         }
 
-        // Colonne E : cours converti en euros
-        const coursEuro = convertirNombre(ligneASML[4]);
+        const csvText = await response.text();
 
-        if (coursEuro === null || coursEuro <= 0) {
-            throw new Error("Cours ASML indisponible.");
+        // Lecture complète du CSV
+        const rows = parseCSVActions(csvText);
+
+        // Recherche de la ligne ASML par ISIN
+        const row = rows.find(
+            ligne => ligne[1] === ISIN_ASML
+        );
+
+        if (!row) {
+            throw new Error("ASML introuvable dans Google Sheets.");
         }
 
-        // Calcul de la distance par rapport à l'ATH
-        const distance = ((coursEuro / ATH_ASML) - 1) * 100;
+        // Même correspondance de colonnes que actions.js
+        const spotLocal = nombreAction(row[3]);
+        const spotEuro = nombreAction(row[4]);
 
-        elementCours.textContent = formaterEuro(coursEuro);
+        if (spotLocal == null || spotEuro == null) {
+            throw new Error("Cours ASML momentanément indisponible.");
+        }
 
+        // Calcul ATH avec le cours local
+        const distanceATH =
+            ((spotLocal / ATH_ASML) - 1) * 100;
+
+        // Affichage du cours en euros
+        elementCours.textContent = formatEuro(spotEuro);
+
+        // Affichage de la distance ATH
         elementDistance.textContent =
-            (distance > 0 ? "+" : "") +
-            distance.toLocaleString("fr-BE", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }) + " %";
+            (distanceATH > 0 ? "+" : "") +
+            formatNombre(distanceATH, 2) + " %";
 
+        // Couleur de la distance ATH
         elementDistance.classList.remove(
             "course-positive",
             "course-negative",
@@ -440,28 +188,52 @@ async function chargerCoursASML() {
         );
 
         elementDistance.classList.add(
-            distance >= 0 ? "course-positive" : "course-negative"
+            distanceATH > 0
+                ? "course-positive"
+                : distanceATH < 0
+                    ? "course-negative"
+                    : "course-neutral"
         );
 
         elementStatut.textContent =
-            "Cours récupéré depuis Google Sheets · Distance ATH recalculée à chaque actualisation.";
+            "Cours récupéré depuis Google Sheets · " +
+            "Distance ATH calculée avec le cours local.";
 
-    } catch (erreur) {
+        // Chargement réussi
+        asmlRetryStart = null;
 
-        console.error("Erreur chargement ASML :", erreur);
+    } catch (error) {
 
-        elementCours.textContent = "--";
-        elementDistance.textContent = "--";
+        console.error("Erreur chargement ASML :", error);
+
         elementStatut.textContent =
-            "Données momentanément indisponibles. Le graphique TradingView reste accessible.";
+            "Chargement des données en attente...";
+
+        // Même principe de nouvelle tentative que actions.js
+        if (Date.now() - asmlRetryStart < ASML_RETRY_MAX) {
+
+            asmlRetryTimer = setTimeout(
+                chargerCoursASML,
+                ASML_RETRY_INTERVAL
+            );
+
+        } else {
+
+            elementCours.textContent = "--";
+            elementDistance.textContent = "--";
+
+            elementStatut.textContent =
+                "Données momentanément indisponibles. " +
+                "Le graphique TradingView reste accessible.";
+
+            asmlRetryStart = null;
+        }
     }
 }
 
 
-// Chargement initial
+/* =========================================
+   LANCEMENT
+========================================= */
+
 chargerCoursASML();
-
-</script>
-
-</body>
-</html>
