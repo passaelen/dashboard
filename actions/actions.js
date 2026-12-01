@@ -35,14 +35,14 @@ const ACTIONS_CONFIG = [
   { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
 ];
 
-
+// Pages descriptives des actions
 const ACTIONS_PAGES = {
-    TTE: "totalenergies.html",
-    BAE: "bae.html",
-    RO: "roche.html",
-    ASML: "asml.html",
-    MA: "mastercard.html",
-    GRSL: "grsl.html"
+  TTE: "totalenergies.html",
+  BAE: "bae.html",
+  RO: "roche.html",
+  ASML: "asml.html",
+  MA: "mastercard.html",
+  GRSL: "grsl.html"
 };
 
 // Gestion de l'attente des six actions
@@ -51,6 +51,17 @@ let actionsRetryStart = null;
 
 const ACTIONS_RETRY_INTERVAL = 2000;
 const ACTIONS_RETRY_MAX = 30000;
+
+
+// --------------------------------------------
+// Navigation vers une fiche action
+// --------------------------------------------
+
+function goToPage(element, page) {
+  if (!page) return;
+
+  window.location.href = page;
+}
 
 
 // --------------------------------------------
@@ -223,6 +234,22 @@ async function chargerActions() {
       const valeur = row ? nombreAction(row[7]) : null;
       const performance = row ? nombreAction(row[8]) : null;
 
+      // Lien vers la fiche descriptive
+      const page = ACTIONS_PAGES[action.ticker];
+
+      const celluleTicker = `
+        <td
+          class="action-link"
+          onclick="goToPage(this, '${page}')"
+          tabindex="0"
+          role="link"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
+          title="Voir la fiche ${action.ticker}"
+        >
+          ${action.ticker}
+        </td>
+      `;
+
       // Vérification individuelle de chaque action
       if (!row || spotLocal == null || spotEuro == null) {
         attenteActions = true;
@@ -233,7 +260,7 @@ async function chargerActions() {
 
         html += `
           <tr>
-            <td>${action.name}</td>
+            ${celluleTicker}
             <td>${formatNombre(parts, 0)}</td>
             <td>⏳</td>
             <td>—</td>
@@ -281,7 +308,7 @@ async function chargerActions() {
 
       html += `
         <tr>
-          <td>${action.name}</td>
+          ${celluleTicker}
           <td>${formatNombre(parts, 0)}</td>
           <td ${attributInfoSpot}>${affichageSpot}</td>
           <td class="${classeBenefice}">${formatEuro(benefice)}</td>
