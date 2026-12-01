@@ -190,12 +190,12 @@ async function chargerActions() {
 
         html += `
           <tr>
-            <td>⏳ Mastercard</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
-            <td>—</td>
+            <td>Mastercard</td>
+            <td>⏳</td>
+            <td>⏳</td>
+            <td>⏳</td>
+            <td>⏳</td>
+            <td>⏳</td>
           </tr>
         `;
         return;
