@@ -231,7 +231,11 @@ async function chargerActions() {
         <tr>
           <td>${action.name}</td>
           <td>${formatNombre(parts, 0)}</td>
-          <td>${formatEuro(spotEuro)}</td>
+          <td>
+              ${action.ticker === "GRSL"
+              ? formatNombre(spotEuro, 3) + " €"
+              : formatEuro(spotEuro)}
+          </td>
           <td class="${classeBenefice}">${formatEuro(benefice)}</td>
           <td class="${classePerformance}">${formatPourcentage(performance)}</td>
           <td class="${classeATH}">${formatPourcentage(distanceATH)}</td>
