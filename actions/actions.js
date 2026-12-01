@@ -64,6 +64,18 @@ function goToPage(element, page) {
 }
 
 
+
+// Pages graphiques des actions
+const ACTIONS_GRAPHIQUES = {
+  TTE: "cours-totalenergies.html",
+  BAE: "cours-bae.html",
+  RO: "cours-roche.html",
+  ASML: "asml-cours.html",
+  MA: "cours-mastercard.html",
+  GRSL: "cours-grsl.html"
+};
+
+
 // --------------------------------------------
 // Lecture CSV : gestion des champs entre guillemets
 // --------------------------------------------
@@ -252,6 +264,20 @@ async function chargerActions() {
 `;
 
 
+// Lien vers le graphique TradingView
+const pageGraphique = ACTIONS_GRAPHIQUES[action.ticker];
+
+const celluleATH = `
+  <td
+    class="action-link ${classeATH}"
+    onclick="goToPage(this, '${pageGraphique}')"
+    tabindex="0"
+    role="link"
+    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${pageGraphique}'); }"
+    title="Voir le graphique ${action.ticker}"
+  >${formatPourcentage(distanceATH)}</td>
+`;
+
 
       // Vérification individuelle de chaque action
       if (!row || spotLocal == null || spotEuro == null) {
@@ -316,10 +342,12 @@ async function chargerActions() {
           <td ${attributInfoSpot}>${affichageSpot}</td>
           <td class="${classeBenefice}">${formatEuro(benefice)}</td>
           <td class="${classePerformance}">${formatPourcentage(performance)}</td>
-          <td class="${classeATH}">${formatPourcentage(distanceATH)}</td>
+          ${celluleATH}
         </tr>
       `;
     });
+
+
 
     // Affichage du tableau
     tbody.innerHTML = html;
