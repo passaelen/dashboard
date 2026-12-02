@@ -121,13 +121,13 @@
 
 .company-logo {
     display: flex;
-    align-items: center;
+    align-items: left;
     margin: 0 0 8px 0;
 }
 
 .company-logo img {
-    width: 110px;
-    height: auto;
+    width: 132px;
+    height: 47px;
     object-fit: contain;
     display: block;
 }
