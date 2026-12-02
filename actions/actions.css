@@ -118,16 +118,20 @@
     opacity: 0.8;
 }
 
-
+/* Logo société */
 .company-logo {
     display: flex;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     margin: 0 0 8px 0;
+    padding: 0;
 }
 
 .company-logo img {
-    width: 66px;
-    height: 23px;
+    width: 35px;
+    height: 18px;
     object-fit: contain;
+    object-position: left center;
     display: block;
 }
+
