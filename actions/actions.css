@@ -118,7 +118,12 @@
     opacity: 0.8;
 }
 
-/* Logo société */
+/* ===== LOGO SOCIÉTÉ ===== */
+
+.header-left {
+    align-items: flex-start;
+}
+
 .company-logo {
     display: flex;
     justify-content: flex-start;
@@ -134,4 +139,3 @@
     object-position: left center;
     display: block;
 }
-
