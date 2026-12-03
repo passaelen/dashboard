@@ -267,26 +267,35 @@
         </p>
     </div>
 
-    <!-- INFORMATIONS -->
+        <!-- INFORMATIONS -->
     <div class="card">
         <h3>ℹ️ À propos des données</h3>
 
         <p class="course-intro">
-            Le cours actuel est récupéré directement depuis l'onglet ETF
-            du Google Sheet. La recherche s'effectue à partir de l'ISIN
-            JE00BN2CJ301 et le cours est affiché en euros.
+            Le cours actuel est récupéré directement depuis le Google Sheets
+            du portefeuille, dans l’onglet correspondant (ETF ou Actions).
+            La recherche s’effectue à partir de l’ISIN et le cours est affiché
+            dans la devise de référence de l’instrument.
         </p>
 
         <p class="course-intro">
-            Les références ATH et ATL proviennent
-            des constantes ETF_ATH.or et ETF_ATL.or de ETF/etf.js.
-            Les distances sont calculées par rapport au cours actuel.
+            Les références ATH (plus haut historique) et ATL (plus bas historique)
+            sont définies dans les fichiers JavaScript du portefeuille
+            (<code>ETF/etf.js</code> ou <code>actions/actions.js</code>,
+            selon l’instrument). Les distances affichées par rapport à ces
+            références sont calculées automatiquement à partir du cours actuel.
         </p>
 
         <p class="course-intro">
-            Le graphique historique est fourni par TradingView.
-            Les cotations peuvent présenter un léger décalage selon
-            les conditions de diffusion des données de marché.
+            Le graphique historique est fourni par TradingView. Il permet de
+            consulter l’évolution du cours ainsi que les données historiques
+            disponibles, notamment les plus hauts et plus bas sur un an.
+        </p>
+
+        <p class="course-intro">
+            Les cotations affichées sur le graphique peuvent présenter un léger
+            décalage par rapport au cours actuel, selon le marché de cotation
+            et les conditions de diffusion des données de marché.
         </p>
     </div>
 
