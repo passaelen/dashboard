@@ -1230,18 +1230,6 @@ debugLog("ETF SHEET:", state.etfPrices);
 
 // 🔥 4. calcul après tout
 const result = calculate();
-
-console.log("===== AUDIT COMPLET =====");
-console.log("COURS METAUX :", state.prices);
-console.log("COURS ETF :", state.etfPrices);
-console.log("QUANTITES :", state.portfolio);
-console.log("PARTS ETF :", state.etf);
-console.log("VALEUR OR :", result.goldTotal);
-console.log("VALEUR ARGENT :", result.silverTotal);
-console.log("VALEUR ETF :", result.totalETF);
-console.log("TOTAL :", result.total);
-console.log("=========================");
-
         
 state.ratio = result.ratio;
 render(result);
