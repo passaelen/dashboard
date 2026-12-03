@@ -67,10 +67,10 @@ const ACTIONS_RETRY_MAX = 30000;
 // Navigation vers une fiche action
 // --------------------------------------------
 
-function goToPage(element, page) {
+function goToActionPage(element, page) {
   if (!page) return;
 
-  window.location.href = page;
+  window.location.href = "actions/" + page;
 }
 
 
@@ -268,10 +268,10 @@ async function chargerActions() {
       const celluleTicker = `
         <td
           class="action-link"
-          onclick="goToPage(this, '${page}')"
+          onclick="goToActionPage(this, '${page}')"
           tabindex="0"
           role="link"
-          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${page}'); }"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToActionPage(this, '${page}'); }"
           title="Voir la fiche ${action.ticker}"
         >
           ${action.name}
@@ -325,10 +325,10 @@ async function chargerActions() {
       const celluleATH = `
         <td
           class="action-link ${classeATH}"
-          onclick="goToPage(this, '${pageGraphique}')"
+          onclick="goToActionPage(this, '${pageGraphique}')"
           tabindex="0"
           role="link"
-          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToPage(this, '${pageGraphique}'); }"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToActionPage(this, '${pageGraphique}'); }"
           title="Voir le graphique ${action.ticker}"
         >${formatPourcentage(distanceATH)}</td>
       `;
