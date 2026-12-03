@@ -5,7 +5,8 @@ const ETF_ATH = {
   or: 460.78,
   argent: 101.31,
   seniors: 116.30,
-  juniors: 127.24
+  juniors: 127.24,
+  petrole: 84.05
 };
 
 
@@ -15,5 +16,7 @@ const ETF_ATL = {
   or: 311.10,
   argent: 34.80,
   seniors: 69.09,
-  juniors: 67.18
+  juniors: 67.18,
+  petrole: 30.59
+  
 };
