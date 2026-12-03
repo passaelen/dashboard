@@ -14,6 +14,9 @@
 
 <link rel="stylesheet" href="couleurs.css?v=20260310">
 <link rel="stylesheet" href="style.css?v=20260310">
+<link rel="stylesheet" href="actions/actions.css?v=20261203">
+    
+    
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -371,20 +374,58 @@
 </div> <!-- 🔥 fermeture carte ETF -->
 
 
-<!-- 
-ici
--->
-<div class="card">
-<div class="etf-header">
-<h3 onclick="goToPage(this, 'actions/actions.html')">Actions <small>(Live)</small></h3>
-</div>
-</div>
+
+<!-- ACTIONS -->
+<section class="card actions-card">
+
+    <div class="etf-header">
+        <h3>Actions <small>(Live)</small></h3>
+    </div>
+
+    <div class="actions-table-wrapper">
+        <table class="actions-table">
+
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Parts</th>
+                    <th>Spot</th>
+                    <th>Gain €</th>
+                    <th>Perf %</th>
+                    <th>Dist. ATH</th>
+                </tr>
+            </thead>
+
+            <tbody id="actions-body">
+                <tr>
+                    <td colspan="6">Chargement des actions...</td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="total-line actions-total">
+        <span>📈 Total Actions</span>
+        <span id="actions-total">— €</span>
+    </div>
+
+    <div class="actions-update" id="actions-update">
+        En attente des données…
+    </div>
+
+</section>
+
+
+
+    
 
 
 
 
 <script src="data.js"></script>
 <script src="achats.js"></script>
+<script src="actions/actions.js?v=20261203"></script>
 
 <script>
 // ===== alert("JS OK");  =====
