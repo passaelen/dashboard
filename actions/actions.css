@@ -120,8 +120,8 @@
 
 /* ===== LOGO SOCIÉTÉ ===== */
 
-.header-left {
-    align-items: flex-start;
+.actions-container .header-left {
+    align-items:flex-start;
 }
 
 .company-logo {
