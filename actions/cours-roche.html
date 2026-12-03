@@ -98,6 +98,10 @@
     background: #f59e0b;
 }
 
+.reference-line .atl-line {
+    background: #38bdf8;
+}
+
 @media (max-width: 600px) {
     .course-stat { padding: 13px; }
     .course-stat strong { font-size: 18px; }
@@ -170,15 +174,15 @@
             </div>
 
             <div class="course-stat">
-                <small>Plus haut sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>Plus bas de référence (ATL)</small>
+                <strong id="atl-reference">Chargement...</strong>
+                <span class="sub-info">Référence actions.js · CHF</span>
             </div>
 
             <div class="course-stat">
-                <small>Plus bas sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>Distance ATL</small>
+                <strong id="distance-atl">--</strong>
+                <span class="sub-info">Calculée en CHF</span>
             </div>
 
             <div class="course-stat">
@@ -257,12 +261,16 @@
             <span></span>
             ATH de référence :
             <strong id="ath-reference-graphique">Chargement...</strong>
+
+            <span class="atl-line"></span>
+            ATL de référence :
+            <strong id="atl-reference-graphique">Chargement...</strong>
         </div>
 
         <p class="chart-note">
-            L'ATH est indiqué comme repère. La ligne horizontale
-            correspondante n'est pas tracée automatiquement dans
-            le widget TradingView.
+            Les niveaux ATH et ATL sont affichés comme repères.
+            Les lignes correspondantes ne sont pas tracées automatiquement
+            dans le widget TradingView.
         </p>
     </div>
 
@@ -277,10 +285,10 @@
         </p>
 
         <p class="course-intro">
-            La référence ATH (plus haut historique) est définie dans
-            <code>actions.js</code>. La valeur est récupérée automatiquement
-            depuis la configuration du portefeuille. La distance par rapport
-            à cette référence est calculée en CHF, à partir du cours local.
+            Les références ATH (plus haut historique) et ATL (plus bas historique)
+            sont définies dans le fichier <code>actions.js</code>.
+            Elles sont récupérées automatiquement. Les distances affichées
+            sont calculées en CHF à partir du cours local de Roche.
         </p>
 
         <p class="course-intro">
@@ -298,7 +306,7 @@
 
 </div>
 
-<!-- GOOGLE SHEETS - COURS ET DISTANCE ATH -->
+<!-- GOOGLE SHEETS - COURS ET DISTANCES ATH / ATL -->
 <script>
 
 const ROCHE_CSV_URL =
@@ -309,6 +317,7 @@ const ROCHE_ACTIONS_JS_URL = "actions.js";
 const ROCHE_ISIN = "CH0012032113";
 
 let rocheATH = null;
+let rocheATL = null;
 
 let retryTimerRoche = null;
 let retryStartRoche = null;
@@ -412,9 +421,9 @@ function formatPourcentageROCHE(value) {
 }
 
 
-/* RÉCUPÉRATION DE L'ATH DEPUIS ACTIONS.JS */
+/* RÉCUPÉRATION DES RÉFÉRENCES ATH / ATL DEPUIS ACTIONS.JS */
 
-async function chargerATHROCHE() {
+async function chargerReferencesROCHE() {
 
     const response = await fetch(
         ROCHE_ACTIONS_JS_URL + "?t=" + Date.now(),
@@ -427,33 +436,42 @@ async function chargerATHROCHE() {
 
     const javascript = await response.text();
 
-    // Recherche du bloc ACTIONS_ATH dans actions.js.
-    const blocATH = javascript.match(
-        /const\s+ACTIONS_ATH\s*=\s*\{([\s\S]*?)\};/
-    );
+    function extraireValeur(nomConstante) {
 
-    if (!blocATH) {
-        throw new Error("Bloc ACTIONS_ATH introuvable dans actions.js.");
+        const bloc = javascript.match(
+            new RegExp(
+                "const\\s+" + nomConstante +
+                "\\s*=\\s*\\{([\\s\\S]*?)\\};"
+            )
+        );
+
+        if (!bloc) {
+            throw new Error("Bloc " + nomConstante + " introuvable.");
+        }
+
+        const valeur = bloc[1].match(
+            /(?:^|,)\s*RO\s*:\s*([0-9]+(?:\.[0-9]+)?)/
+        );
+
+        if (!valeur) {
+            throw new Error("Référence RO absente de " + nomConstante);
+        }
+
+        const nombre = Number(valeur[1]);
+
+        if (!Number.isFinite(nombre) || nombre <= 0) {
+            throw new Error("Valeur invalide dans " + nomConstante);
+        }
+
+        return nombre;
     }
 
-    // Extraction de la valeur correspondant à Roche.
-    const valeurRO = blocATH[1].match(
-        /(?:^|,)\s*RO\s*:\s*([0-9]+(?:\.[0-9]+)?)/
-    );
+    rocheATH = extraireValeur("ACTIONS_ATH");
+    rocheATL = extraireValeur("ACTIONS_ATL");
 
-    if (!valeurRO) {
-        throw new Error("Référence ATH de Roche introuvable dans actions.js.");
-    }
-
-    const ath = Number(valeurRO[1]);
-
-    if (!Number.isFinite(ath) || ath <= 0) {
-        throw new Error("Valeur ATH de Roche invalide.");
-    }
-
-    rocheATH = ath;
-
-    const athFormate = formatNombreROCHE(rocheATH, 2) + " CHF";
+    // Affichage ATH
+    const athFormate =
+        formatNombreROCHE(rocheATH, 2) + " CHF";
 
     document.getElementById("ath-reference").textContent =
         athFormate;
@@ -461,7 +479,20 @@ async function chargerATHROCHE() {
     document.getElementById("ath-reference-graphique").textContent =
         athFormate;
 
-    return rocheATH;
+    // Affichage ATL
+    const atlFormate =
+        formatNombreROCHE(rocheATL, 2) + " CHF";
+
+    document.getElementById("atl-reference").textContent =
+        atlFormate;
+
+    document.getElementById("atl-reference-graphique").textContent =
+        atlFormate;
+
+    return {
+        ath: rocheATH,
+        atl: rocheATL
+    };
 }
 
 
@@ -472,13 +503,17 @@ async function chargerCoursROCHE() {
     const elementCours =
         document.getElementById("cours-actuel");
 
-    const elementDistance =
+    const elementDistanceATH =
         document.getElementById("distance-ath");
+
+    const elementDistanceATL =
+        document.getElementById("distance-atl");
 
     const elementStatut =
         document.getElementById("statut-cours");
 
-    if (!elementCours || !elementDistance || !elementStatut) {
+    if (!elementCours || !elementDistanceATH ||
+        !elementDistanceATL || !elementStatut) {
         console.error("Élément d'affichage Roche introuvable.");
         return;
     }
@@ -494,10 +529,10 @@ async function chargerCoursROCHE() {
 
     try {
 
-        // Récupération de l'ATH depuis actions.js.
-        const ath = await chargerATHROCHE();
+        // Récupération des références ATH et ATL depuis actions.js.
+        const references = await chargerReferencesROCHE();
 
-        // Récupération des cours depuis Google Sheets.
+        // Récupération du cours depuis Google Sheets.
         const response = await fetch(
             ROCHE_CSV_URL + "&t=" + Date.now(),
             { cache: "no-store" }
@@ -515,7 +550,8 @@ async function chargerCoursROCHE() {
         }
 
         const row = rows.find(
-            ligne => String(ligne[1] || "").trim().toUpperCase() === ROCHE_ISIN
+            ligne =>
+                String(ligne[1] || "").trim().toUpperCase() === ROCHE_ISIN
         );
 
         if (!row) {
@@ -526,27 +562,37 @@ async function chargerCoursROCHE() {
         const spotLocal = nombreROCHE(row[3]);
         const spotEuro = nombreROCHE(row[4]);
 
-        if (spotLocal == null || spotEuro == null) {
+        if (spotLocal == null || spotEuro == null ||
+            spotLocal <= 0 || spotEuro <= 0) {
             throw new Error("Cours Roche momentanément indisponible.");
         }
 
         // Distance ATH calculée en CHF.
         const distanceATH =
-            ((spotLocal / ath) - 1) * 100;
+            ((spotLocal / references.ath) - 1) * 100;
+
+        // Distance ATL calculée en CHF.
+        const distanceATL =
+            ((spotLocal / references.atl) - 1) * 100;
 
         // Cours affiché en euros.
         elementCours.textContent = formatEuroROCHE(spotEuro);
 
-        elementDistance.textContent =
+        // Distances affichées.
+        elementDistanceATH.textContent =
             formatPourcentageROCHE(distanceATH);
 
-        elementDistance.classList.remove(
+        elementDistanceATL.textContent =
+            formatPourcentageROCHE(distanceATL);
+
+        // Couleur distance ATH.
+        elementDistanceATH.classList.remove(
             "course-positive",
             "course-negative",
             "course-neutral"
         );
 
-        elementDistance.classList.add(
+        elementDistanceATH.classList.add(
             distanceATH > 0
                 ? "course-positive"
                 : distanceATH < 0
@@ -554,10 +600,25 @@ async function chargerCoursROCHE() {
                     : "course-neutral"
         );
 
+        // Couleur distance ATL.
+        elementDistanceATL.classList.remove(
+            "course-positive",
+            "course-negative",
+            "course-neutral"
+        );
+
+        elementDistanceATL.classList.add(
+            distanceATL > 0
+                ? "course-positive"
+                : distanceATL < 0
+                    ? "course-negative"
+                    : "course-neutral"
+        );
+
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
-            "ATH récupéré depuis actions.js · " +
-            "Distance calculée en CHF.";
+            "Références ATH / ATL récupérées depuis actions.js · " +
+            "Distances calculées en CHF.";
 
         retryStartRoche = null;
 
@@ -578,7 +639,8 @@ async function chargerCoursROCHE() {
         } else {
 
             elementCours.textContent = "--";
-            elementDistance.textContent = "--";
+            elementDistanceATH.textContent = "--";
+            elementDistanceATL.textContent = "--";
 
             elementStatut.textContent =
                 "Données momentanément indisponibles. " +
