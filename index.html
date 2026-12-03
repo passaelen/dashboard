@@ -1230,6 +1230,17 @@ debugLog("ETF SHEET:", state.etfPrices);
 
 // 🔥 4. calcul après tout
 const result = calculate();
+
+console.log("===== CONTRÔLE VARIATION =====");
+console.log("Total actuel :", result.total);
+console.log("Dernier total historique :", historyList?.at(-1)?.total);
+console.log("Dernière date historique :", historyList?.at(-1)?.date);
+console.log("Différence :", result.total - Number(historyList?.at(-1)?.total));
+console.log("Métaux actuels :", result.goldTotal + result.silverTotal);
+console.log("ETF actuels :", result.totalETF);
+console.log("==============================");
+
+        
 state.ratio = result.ratio;
 render(result);
 
