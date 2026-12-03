@@ -7,15 +7,27 @@
 const ACTIONS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
-// ATH exprimés dans la devise du cours local
+// ATH exprimés dans la devise du cours local sur Boléro 1 an
 const ACTIONS_ATH = {
   TTE: 85.94,
-  BAE: 2360,
-  RO: 417.80,
-  ASML: 1741,
+  BAE: 2360.00,
+  RO: 424.00,
+  ASML: 1741.00,
   MA: 681.99,
   GRSL: 0.75
 };
+
+// ATL exprimés dans la devise du cours local sur Boléro 1 an
+const ACTIONS_ATH = {
+  TTE: 53.29,
+  BAE: 1622.00,
+  RO: 301.20,
+  ASML: 866.40,
+  MA: 464.52,
+  GRSL: 0.162
+};
+
+
 
 // Devises locales à afficher dans les info-bulles
 const ACTIONS_DEVISES = {
