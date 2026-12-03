@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roche - Historique du cours</title>
+
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="actions.css">
 
@@ -96,6 +97,10 @@
     background: #f59e0b;
 }
 
+.reference-line strong {
+    color: #f8fafc;
+}
+
 @media (max-width: 600px) {
     .course-stat { padding: 13px; }
     .course-stat strong { font-size: 18px; }
@@ -157,7 +162,7 @@
 
             <div class="course-stat">
                 <small>ATH de référence</small>
-                <strong>417,80 CHF</strong>
+                <strong id="ath-reference">Chargement...</strong>
                 <span class="sub-info">Cours local · Franc suisse</span>
             </div>
 
@@ -253,7 +258,8 @@
 
         <div class="reference-line">
             <span></span>
-            ATH de référence : 417,80 CHF
+            ATH de référence :
+            <strong id="ath-reference-graphique">Chargement...</strong>
         </div>
 
         <p class="chart-note">
@@ -263,7 +269,7 @@
         </p>
     </div>
 
-        <!-- INFORMATIONS -->
+    <!-- INFORMATIONS -->
     <div class="card">
         <h3>ℹ️ À propos des données</h3>
 
@@ -277,7 +283,7 @@
         <p class="course-intro">
             Les références ATH (plus haut historique) et ATL (plus bas historique)
             sont définies dans les fichiers JavaScript du portefeuille
-            (<code>ETF/etf.js</code> ou <code>actions/actions.js</code>,
+            (<code>ETF/etf.js</code> ou <code>actions.js</code>,
             selon l’instrument). Les distances affichées par rapport à ces
             références sont calculées automatiquement à partir du cours actuel.
         </p>
@@ -297,29 +303,36 @@
 
 </div>
 
+<!-- ACTIONS.JS : RÉFÉRENCES ATH -->
+<script src="actions.js?v=20261203_01"></script>
+
 <!-- GOOGLE SHEETS - COURS ET DISTANCE ATH -->
 <script>
 
 const ACTIONS_CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
-const ISIN_ACTION = "CH0012032113";
-const ATH_ACTION = 417.80;
+const ISIN_ACTION_ROCHE = "CH0012032113";
 
-let retryTimer = null;
-let retryStart = null;
+// ATH récupéré directement depuis actions.js
+const ATH_ACTION_ROCHE = ACTIONS_ATH.RO;
 
-const RETRY_INTERVAL = 2000;
-const RETRY_MAX = 30000;
+let retryTimerRoche = null;
+let retryStartRoche = null;
+
+const RETRY_INTERVAL_ROCHE = 2000;
+const RETRY_MAX_ROCHE = 30000;
 
 
 /* LECTURE CSV */
 
-function parseCSVActions(text) {
+function parseCSVRoche(text) {
     const rows = [];
     let row = [];
     let field = "";
     let insideQuotes = false;
+
+    text = text.replace(/^\uFEFF/, "");
 
     for (let i = 0; i < text.length; i++) {
         const char = text[i];
@@ -363,7 +376,7 @@ function parseCSVActions(text) {
 
 /* CONVERSION DES NOMBRES */
 
-function nombreAction(value) {
+function nombreRoche(value) {
     if (value == null || value === "") return null;
 
     const cleaned = String(value)
@@ -383,7 +396,7 @@ function nombreAction(value) {
 
 /* FORMATAGE */
 
-function formatNombre(value, decimals = 2) {
+function formatNombreRoche(value, decimals = 2) {
     if (value == null) return "—";
 
     return new Intl.NumberFormat("fr-BE", {
@@ -392,15 +405,44 @@ function formatNombre(value, decimals = 2) {
     }).format(value);
 }
 
-function formatEuro(value) {
+function formatEuroRoche(value) {
     if (value == null) return "—";
-    return formatNombre(value, 2) + " €";
+
+    return formatNombreRoche(value, 2) + " €";
+}
+
+
+/* AFFICHAGE DE L'ATH */
+
+function afficherATHRoche() {
+
+    if (typeof ACTIONS_ATH === "undefined" ||
+        ACTIONS_ATH.RO == null ||
+        !Number.isFinite(Number(ACTIONS_ATH.RO))) {
+
+        console.error("ATH Roche introuvable dans actions.js.");
+
+        document.getElementById("ath-reference").textContent = "--";
+        document.getElementById("ath-reference-graphique").textContent = "--";
+
+        return false;
+    }
+
+    const ath = Number(ACTIONS_ATH.RO);
+    const athFormate = formatNombreRoche(ath, 2) + " CHF";
+
+    document.getElementById("ath-reference").textContent = athFormate;
+
+    document.getElementById("ath-reference-graphique").textContent =
+        athFormate;
+
+    return ath;
 }
 
 
 /* CHARGEMENT ROCHE */
 
-async function chargerCoursAction() {
+async function chargerCoursRoche() {
 
     const elementCours =
         document.getElementById("cours-actuel");
@@ -412,20 +454,27 @@ async function chargerCoursAction() {
         document.getElementById("statut-cours");
 
     if (!elementCours || !elementDistance || !elementStatut) {
-        console.error("Élément d'affichage introuvable.");
+        console.error("Élément d'affichage Roche introuvable.");
         return;
     }
 
-    if (retryTimer) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
+    if (retryTimerRoche) {
+        clearTimeout(retryTimerRoche);
+        retryTimerRoche = null;
     }
 
-    if (retryStart === null) {
-        retryStart = Date.now();
+    if (retryStartRoche === null) {
+        retryStartRoche = Date.now();
     }
 
     try {
+
+        // Récupération de l'ATH depuis actions.js
+        const ath = afficherATHRoche();
+
+        if (ath === false) {
+            throw new Error("ATH Roche indisponible dans actions.js.");
+        }
 
         const response = await fetch(
             ACTIONS_CSV_URL + "&t=" + Date.now(),
@@ -437,10 +486,10 @@ async function chargerCoursAction() {
         }
 
         const csvText = await response.text();
-        const rows = parseCSVActions(csvText);
+        const rows = parseCSVRoche(csvText);
 
         const row = rows.find(
-            ligne => ligne[1] === ISIN_ACTION
+            ligne => ligne[1] === ISIN_ACTION_ROCHE
         );
 
         if (!row) {
@@ -448,8 +497,8 @@ async function chargerCoursAction() {
         }
 
         // Cours local en CHF et cours converti en EUR
-        const spotLocal = nombreAction(row[3]);
-        const spotEuro = nombreAction(row[4]);
+        const spotLocal = nombreRoche(row[3]);
+        const spotEuro = nombreRoche(row[4]);
 
         if (spotLocal == null || spotEuro == null) {
             throw new Error("Cours Roche momentanément indisponible.");
@@ -457,14 +506,14 @@ async function chargerCoursAction() {
 
         // Distance ATH calculée en CHF
         const distanceATH =
-            ((spotLocal / ATH_ACTION) - 1) * 100;
+            ((spotLocal / ath) - 1) * 100;
 
         // Cours affiché en euros
-        elementCours.textContent = formatEuro(spotEuro);
+        elementCours.textContent = formatEuroRoche(spotEuro);
 
         elementDistance.textContent =
             (distanceATH > 0 ? "+" : "") +
-            formatNombre(distanceATH, 2) + " %";
+            formatNombreRoche(distanceATH, 2) + " %";
 
         elementDistance.classList.remove(
             "course-positive",
@@ -484,7 +533,7 @@ async function chargerCoursAction() {
             "Cours récupéré depuis Google Sheets · " +
             "Distance ATH calculée en CHF.";
 
-        retryStart = null;
+        retryStartRoche = null;
 
     } catch (error) {
 
@@ -493,11 +542,11 @@ async function chargerCoursAction() {
         elementStatut.textContent =
             "Chargement des données en attente...";
 
-        if (Date.now() - retryStart < RETRY_MAX) {
+        if (Date.now() - retryStartRoche < RETRY_MAX_ROCHE) {
 
-            retryTimer = setTimeout(
-                chargerCoursAction,
-                RETRY_INTERVAL
+            retryTimerRoche = setTimeout(
+                chargerCoursRoche,
+                RETRY_INTERVAL_ROCHE
             );
 
         } else {
@@ -509,7 +558,7 @@ async function chargerCoursAction() {
                 "Données momentanément indisponibles. " +
                 "Le graphique TradingView reste accessible.";
 
-            retryStart = null;
+            retryStartRoche = null;
         }
     }
 }
@@ -517,7 +566,7 @@ async function chargerCoursAction() {
 
 /* LANCEMENT */
 
-chargerCoursAction();
+chargerCoursRoche();
 
 </script>
 
