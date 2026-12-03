@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BAE Systems - Historique du cours</title>
-<link rel="stylesheet" href="../style.css">  
+
+<link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="actions.css">
 
 <style>
@@ -87,6 +88,7 @@
     margin-top: 12px;
     color: #94a3b8;
     font-size: 13px;
+    flex-wrap: wrap;
 }
 
 .reference-line span {
@@ -94,6 +96,10 @@
     width: 24px;
     height: 2px;
     background: #f59e0b;
+}
+
+.reference-line .atl-line {
+    background: #38bdf8;
 }
 
 @media (max-width: 600px) {
@@ -112,7 +118,7 @@
     <div class="header">
         <div class="header-left">
             <h2 class="company-logo">
-                 <img src="logos/BAE.png" alt="BAE Systems">
+                <img src="logos/BAE.png" alt="BAE Systems">
             </h2>
             <small>Défense · Aéronautique · Technologies</small>
         </div>
@@ -156,9 +162,9 @@
             </div>
 
             <div class="course-stat">
-                <small>ATH de référence</small>
-                <strong>2 360 GBp</strong>
-                <span class="sub-info">Cours local · Pence sterling</span>
+                <small>Plus haut de référence (ATH)</small>
+                <strong id="ath-reference">Chargement...</strong>
+                <span class="sub-info">Référence actions.js · GBp</span>
             </div>
 
             <div class="course-stat">
@@ -168,15 +174,15 @@
             </div>
 
             <div class="course-stat">
-                <small>Plus haut sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>Plus bas de référence (ATL)</small>
+                <strong id="atl-reference">Chargement...</strong>
+                <span class="sub-info">Référence actions.js · GBp</span>
             </div>
 
             <div class="course-stat">
-                <small>Plus bas sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>Distance ATL</small>
+                <strong id="distance-atl">--</strong>
+                <span class="sub-info">Calculée en GBp</span>
             </div>
 
             <div class="course-stat">
@@ -212,16 +218,11 @@
                     </div>
 
                     <div class="tradingview-widget-copyright">
-                        
-<a href="https://www.tradingview.com/symbols/XETR-BSP/"
-   rel="noopener nofollow"
-   target="_blank">
-    <span style="color:#38bdf8;">BAE Systems chart</span>
-</a>
-
-
-
-
+                        <a href="https://www.tradingview.com/symbols/XETR-BSP/"
+                           rel="noopener nofollow"
+                           target="_blank">
+                            <span style="color:#38bdf8;">BAE Systems chart</span>
+                        </a>
                         <span style="color:#94a3b8;"> by TradingView</span>
                     </div>
 
@@ -258,33 +259,36 @@
 
         <div class="reference-line">
             <span></span>
-            ATH de référence : 2 360 GBp
+            ATH de référence :
+            <strong id="ath-reference-graphique">Chargement...</strong>
+
+            <span class="atl-line"></span>
+            ATL de référence :
+            <strong id="atl-reference-graphique">Chargement...</strong>
         </div>
 
         <p class="chart-note">
-            L'ATH est indiqué comme repère. La ligne horizontale
-            correspondante n'est pas tracée automatiquement dans
-            le widget TradingView.
+            Les niveaux ATH et ATL sont affichés comme repères.
+            Les lignes correspondantes ne sont pas tracées automatiquement
+            dans le widget TradingView.
         </p>
     </div>
 
-        <!-- INFORMATIONS -->
+    <!-- INFORMATIONS -->
     <div class="card">
         <h3>ℹ️ À propos des données</h3>
 
         <p class="course-intro">
             Le cours actuel est récupéré directement depuis le Google Sheets
-            du portefeuille, dans l’onglet correspondant (ETF ou Actions).
-            La recherche s’effectue à partir de l’ISIN et le cours est affiché
-            dans la devise de référence de l’instrument.
+            du portefeuille, dans l’onglet Actions. La recherche s’effectue
+            à partir de l’ISIN et le cours est affiché en euros.
         </p>
 
         <p class="course-intro">
             Les références ATH (plus haut historique) et ATL (plus bas historique)
-            sont définies dans les fichiers JavaScript du portefeuille
-            (<code>ETF/etf.js</code> ou <code>actions/actions.js</code>,
-            selon l’instrument). Les distances affichées par rapport à ces
-            références sont calculées automatiquement à partir du cours actuel.
+            sont définies dans le fichier <code>actions.js</code>.
+            Elles sont récupérées automatiquement. Les distances affichées
+            sont calculées en GBp à partir du cours local de BAE Systems.
         </p>
 
         <p class="course-intro">
@@ -302,29 +306,35 @@
 
 </div>
 
-<!-- GOOGLE SHEETS - COURS ET DISTANCE ATH -->
+<!-- GOOGLE SHEETS - COURS ET DISTANCES ATH / ATL -->
 <script>
 
-const ACTIONS_CSV_URL =
+const BAE_CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
-const ISIN_ACTION = "GB0002634946";
-const ATH_ACTION = 2360;
+const BAE_ACTIONS_JS_URL = "actions.js";
 
-let retryTimer = null;
-let retryStart = null;
+const BAE_ISIN = "GB0002634946";
 
-const RETRY_INTERVAL = 2000;
-const RETRY_MAX = 30000;
+let baeATH = null;
+let baeATL = null;
+
+let retryTimerBAE = null;
+let retryStartBAE = null;
+
+const BAE_RETRY_INTERVAL = 2000;
+const BAE_RETRY_MAX = 30000;
 
 
 /* LECTURE CSV */
 
-function parseCSVActions(text) {
+function parseCSVBAE(text) {
     const rows = [];
     let row = [];
     let field = "";
     let insideQuotes = false;
+
+    text = text.replace(/^\uFEFF/, "");
 
     for (let i = 0; i < text.length; i++) {
         const char = text[i];
@@ -368,7 +378,7 @@ function parseCSVActions(text) {
 
 /* CONVERSION DES NOMBRES */
 
-function nombreAction(value) {
+function nombreBAE(value) {
     if (value == null || value === "") return null;
 
     const cleaned = String(value)
@@ -388,7 +398,7 @@ function nombreAction(value) {
 
 /* FORMATAGE */
 
-function formatNombre(value, decimals = 2) {
+function formatNombreBAE(value, decimals = 2) {
     if (value == null) return "—";
 
     return new Intl.NumberFormat("fr-BE", {
@@ -397,43 +407,134 @@ function formatNombre(value, decimals = 2) {
     }).format(value);
 }
 
-function formatEuro(value) {
+function formatEuroBAE(value) {
     if (value == null) return "—";
-    return formatNombre(value, 2) + " €";
+
+    return formatNombreBAE(value, 2) + " €";
+}
+
+function formatPourcentageBAE(value) {
+    if (value == null) return "—";
+
+    return (value > 0 ? "+" : "") +
+        formatNombreBAE(value, 2) + " %";
+}
+
+
+/* RÉCUPÉRATION DES RÉFÉRENCES ATH / ATL DEPUIS ACTIONS.JS */
+
+async function chargerReferencesBAE() {
+
+    const response = await fetch(
+        BAE_ACTIONS_JS_URL + "?t=" + Date.now(),
+        { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Impossible de lire actions.js.");
+    }
+
+    const javascript = await response.text();
+
+    function extraireValeur(nomConstante) {
+
+        const bloc = javascript.match(
+            new RegExp(
+                "const\\s+" + nomConstante +
+                "\\s*=\\s*\\{([\\s\\S]*?)\\};"
+            )
+        );
+
+        if (!bloc) {
+            throw new Error("Bloc " + nomConstante + " introuvable.");
+        }
+
+        const valeur = bloc[1].match(
+            /(?:^|,)\s*BAE\s*:\s*([0-9]+(?:\.[0-9]+)?)/
+        );
+
+        if (!valeur) {
+            throw new Error("Référence BAE absente de " + nomConstante);
+        }
+
+        const nombre = Number(valeur[1]);
+
+        if (!Number.isFinite(nombre) || nombre <= 0) {
+            throw new Error("Valeur invalide dans " + nomConstante);
+        }
+
+        return nombre;
+    }
+
+    baeATH = extraireValeur("ACTIONS_ATH");
+    baeATL = extraireValeur("ACTIONS_ATL");
+
+    // Affichage ATH
+    const athFormate =
+        formatNombreBAE(baeATH, 2) + " GBp";
+
+    document.getElementById("ath-reference").textContent =
+        athFormate;
+
+    document.getElementById("ath-reference-graphique").textContent =
+        athFormate;
+
+    // Affichage ATL
+    const atlFormate =
+        formatNombreBAE(baeATL, 2) + " GBp";
+
+    document.getElementById("atl-reference").textContent =
+        atlFormate;
+
+    document.getElementById("atl-reference-graphique").textContent =
+        atlFormate;
+
+    return {
+        ath: baeATH,
+        atl: baeATL
+    };
 }
 
 
 /* CHARGEMENT BAE SYSTEMS */
 
-async function chargerCoursAction() {
+async function chargerCoursBAE() {
 
     const elementCours =
         document.getElementById("cours-actuel");
 
-    const elementDistance =
+    const elementDistanceATH =
         document.getElementById("distance-ath");
+
+    const elementDistanceATL =
+        document.getElementById("distance-atl");
 
     const elementStatut =
         document.getElementById("statut-cours");
 
-    if (!elementCours || !elementDistance || !elementStatut) {
-        console.error("Élément d'affichage introuvable.");
+    if (!elementCours || !elementDistanceATH ||
+        !elementDistanceATL || !elementStatut) {
+        console.error("Élément d'affichage BAE introuvable.");
         return;
     }
 
-    if (retryTimer) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
+    if (retryTimerBAE) {
+        clearTimeout(retryTimerBAE);
+        retryTimerBAE = null;
     }
 
-    if (retryStart === null) {
-        retryStart = Date.now();
+    if (retryStartBAE === null) {
+        retryStartBAE = Date.now();
     }
 
     try {
 
+        // Récupération des références ATH et ATL depuis actions.js.
+        const references = await chargerReferencesBAE();
+
+        // Récupération du cours depuis Google Sheets.
         const response = await fetch(
-            ACTIONS_CSV_URL + "&t=" + Date.now(),
+            BAE_CSV_URL + "&t=" + Date.now(),
             { cache: "no-store" }
         );
 
@@ -442,39 +543,55 @@ async function chargerCoursAction() {
         }
 
         const csvText = await response.text();
-        const rows = parseCSVActions(csvText);
+        const rows = parseCSVBAE(csvText);
+
+        if (!rows.length) {
+            throw new Error("Google Sheets n'a retourné aucune donnée.");
+        }
 
         const row = rows.find(
-            ligne => ligne[1] === ISIN_ACTION
+            ligne =>
+                String(ligne[1] || "").trim().toUpperCase() === BAE_ISIN
         );
 
         if (!row) {
             throw new Error("BAE Systems introuvable dans Google Sheets.");
         }
 
-        const spotLocal = nombreAction(row[3]);
-        const spotEuro = nombreAction(row[4]);
+        // Cours local en GBp et cours converti en EUR.
+        const spotLocal = nombreBAE(row[3]);
+        const spotEuro = nombreBAE(row[4]);
 
-        if (spotLocal == null || spotEuro == null) {
+        if (spotLocal == null || spotEuro == null ||
+            spotLocal <= 0 || spotEuro <= 0) {
             throw new Error("Cours BAE momentanément indisponible.");
         }
 
+        // Distances calculées en GBp.
         const distanceATH =
-            ((spotLocal / ATH_ACTION) - 1) * 100;
+            ((spotLocal / references.ath) - 1) * 100;
 
-        elementCours.textContent = formatEuro(spotEuro);
+        const distanceATL =
+            ((spotLocal / references.atl) - 1) * 100;
 
-        elementDistance.textContent =
-            (distanceATH > 0 ? "+" : "") +
-            formatNombre(distanceATH, 2) + " %";
+        // Cours affiché en euros.
+        elementCours.textContent = formatEuroBAE(spotEuro);
 
-        elementDistance.classList.remove(
+        // Distances affichées.
+        elementDistanceATH.textContent =
+            formatPourcentageBAE(distanceATH);
+
+        elementDistanceATL.textContent =
+            formatPourcentageBAE(distanceATL);
+
+        // Couleur distance ATH.
+        elementDistanceATH.classList.remove(
             "course-positive",
             "course-negative",
             "course-neutral"
         );
 
-        elementDistance.classList.add(
+        elementDistanceATH.classList.add(
             distanceATH > 0
                 ? "course-positive"
                 : distanceATH < 0
@@ -482,11 +599,27 @@ async function chargerCoursAction() {
                     : "course-neutral"
         );
 
+        // Couleur distance ATL.
+        elementDistanceATL.classList.remove(
+            "course-positive",
+            "course-negative",
+            "course-neutral"
+        );
+
+        elementDistanceATL.classList.add(
+            distanceATL > 0
+                ? "course-positive"
+                : distanceATL < 0
+                    ? "course-negative"
+                    : "course-neutral"
+        );
+
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
-            "Distance ATH calculée en GBp.";
+            "Références ATH / ATL récupérées depuis actions.js · " +
+            "Distances calculées en GBp.";
 
-        retryStart = null;
+        retryStartBAE = null;
 
     } catch (error) {
 
@@ -495,23 +628,25 @@ async function chargerCoursAction() {
         elementStatut.textContent =
             "Chargement des données en attente...";
 
-        if (Date.now() - retryStart < RETRY_MAX) {
+        if (Date.now() - retryStartBAE < BAE_RETRY_MAX) {
 
-            retryTimer = setTimeout(
-                chargerCoursAction,
-                RETRY_INTERVAL
+            retryTimerBAE = setTimeout(
+                chargerCoursBAE,
+                BAE_RETRY_INTERVAL
             );
 
         } else {
 
             elementCours.textContent = "--";
-            elementDistance.textContent = "--";
+            elementDistanceATH.textContent = "--";
+            elementDistanceATL.textContent = "--";
 
             elementStatut.textContent =
                 "Données momentanément indisponibles. " +
+                "Vérifie actions.js et Google Sheets. " +
                 "Le graphique TradingView reste accessible.";
 
-            retryStart = null;
+            retryStartBAE = null;
         }
     }
 }
@@ -519,7 +654,7 @@ async function chargerCoursAction() {
 
 /* LANCEMENT */
 
-chargerCoursAction();
+chargerCoursBAE();
 
 </script>
 
