@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASML - Historique du cours</title>
 
-<link rel="stylesheet" href="../style.css">   
+<link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="actions.css">
 
 <style>
@@ -129,13 +129,13 @@
     <div class="header">
         <div class="header-left">
             <h2 class="company-logo">
-                 <img src="logos/ASML.png" alt="ASML">
+                <img src="logos/ASML.png" alt="ASML">
             </h2>
             <small>Semi-conducteurs · Lithographie · Technologie</small>
         </div>
 
         <div class="header-right">
-            <a href="../index.html" class="badge">← Retour</a>
+            <a href="actions.html" class="badge">← Retour</a>
         </div>
     </div>
 
@@ -174,8 +174,8 @@
 
             <div class="course-stat">
                 <small>ATH de référence</small>
-                <strong>1 741,00 €</strong>
-                <span class="sub-info">30 juin 2026</span>
+                <strong id="ath-reference">Chargement...</strong>
+                <span class="sub-info">Référence définie dans actions.js</span>
             </div>
 
             <div class="course-stat">
@@ -185,15 +185,15 @@
             </div>
 
             <div class="course-stat">
-                <small>Plus haut sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>ATL de référence</small>
+                <strong id="atl-reference">Chargement...</strong>
+                <span class="sub-info">Référence définie dans actions.js</span>
             </div>
 
             <div class="course-stat">
-                <small>Plus bas sur 1 an</small>
-                <strong class="course-neutral">Graphique</strong>
-                <span class="sub-info">À relever sur TradingView</span>
+                <small>Distance ATL</small>
+                <strong id="distance-atl">--</strong>
+                <span class="sub-info">Calculée depuis le cours actuel</span>
             </div>
 
             <div class="course-stat">
@@ -270,7 +270,7 @@
 
         <div class="reference-line">
             <span></span>
-            ATH de référence : 1 741,00 €
+            ATH de référence : <strong id="ath-legende">Chargement...</strong>
         </div>
 
         <p class="chart-note">
@@ -286,17 +286,15 @@
 
         <p class="course-intro">
             Le cours actuel est récupéré directement depuis le Google Sheets
-            du portefeuille, dans l’onglet correspondant (ETF ou Actions).
-            La recherche s’effectue à partir de l’ISIN et le cours est affiché
-            dans la devise de référence de l’instrument.
+            du portefeuille, dans l’onglet Actions. La recherche s’effectue
+            à partir de l’ISIN et le cours est affiché en euros.
         </p>
 
         <p class="course-intro">
-            Les références ATH (plus haut historique) et ATL (plus bas historique)
-            sont définies dans les fichiers JavaScript du portefeuille
-            (<code>ETF/etf.js</code> ou <code>actions/actions.js</code>,
-            selon l’instrument). Les distances affichées par rapport à ces
-            références sont calculées automatiquement à partir du cours actuel.
+            Les références ATH et ATL sont définies dans
+            <code>actions/actions.js</code>. Les distances affichées par
+            rapport à ces références sont calculées automatiquement à partir
+            du cours actuel.
         </p>
 
         <p class="course-intro">
@@ -315,7 +313,8 @@
 </div>
 
 <!-- =========================================
-     GOOGLE SHEETS - COURS ET DISTANCE ATH
+     ACTIONS.JS + GOOGLE SHEETS
+     COURS / ATH / ATL
 ========================================= -->
 
 <script>
@@ -324,7 +323,10 @@ const ACTIONS_CSV_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
 const ISIN_ASML = "NL0010273215";
-const ATH_ASML = 1741;
+const TICKER_ASML = "ASML";
+
+let ATH_ASML = null;
+let ATL_ASML = null;
 
 let asmlRetryTimer = null;
 let asmlRetryStart = null;
@@ -333,15 +335,87 @@ const ASML_RETRY_INTERVAL = 2000;
 const ASML_RETRY_MAX = 30000;
 
 
+/* LECTURE DES RÉFÉRENCES DANS ACTIONS.JS */
+
+async function chargerReferencesASML() {
+
+    const response = await fetch(
+        "actions.js?t=" + Date.now(),
+        { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Impossible de charger actions.js.");
+    }
+
+    const javascript = await response.text();
+
+    function extraireReference(nomConstante) {
+
+        const bloc = javascript.match(
+            new RegExp(
+                "const\\s+" + nomConstante +
+                "\\s*=\\s*\\{([\\s\\S]*?)\\};"
+            )
+        );
+
+        if (!bloc) {
+            throw new Error(nomConstante + " introuvable.");
+        }
+
+        const valeur = bloc[1].match(
+            new RegExp(
+                "(?:^|,)\\s*" + TICKER_ASML +
+                "\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)"
+            )
+        );
+
+        if (!valeur) {
+            throw new Error(
+                "Référence " + TICKER_ASML +
+                " absente de " + nomConstante + "."
+            );
+        }
+
+        return Number(valeur[1]);
+    }
+
+    ATH_ASML = extraireReference("ACTIONS_ATH");
+    ATL_ASML = extraireReference("ACTIONS_ATL");
+
+    if (
+        !Number.isFinite(ATH_ASML) ||
+        !Number.isFinite(ATL_ASML) ||
+        ATH_ASML <= 0 ||
+        ATL_ASML <= 0
+    ) {
+        throw new Error("Références ATH/ATL ASML invalides.");
+    }
+
+    document.getElementById("ath-reference").textContent =
+        formatEuro(ATH_ASML);
+
+    document.getElementById("atl-reference").textContent =
+        formatEuro(ATL_ASML);
+
+    document.getElementById("ath-legende").textContent =
+        formatEuro(ATH_ASML);
+}
+
+
 /* LECTURE CSV */
 
 function parseCSVActions(text) {
+
     const rows = [];
     let row = [];
     let field = "";
     let insideQuotes = false;
 
+    text = text.replace(/^\uFEFF/, "");
+
     for (let i = 0; i < text.length; i++) {
+
         const char = text[i];
         const next = text[i + 1];
 
@@ -353,7 +427,11 @@ function parseCSVActions(text) {
         } else if (char === "," && !insideQuotes) {
             row.push(field.trim());
             field = "";
-        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+        } else if (
+            (char === "\n" || char === "\r") &&
+            !insideQuotes
+        ) {
+
             if (char === "\r" && next === "\n") i++;
 
             row.push(field.trim());
@@ -364,12 +442,14 @@ function parseCSVActions(text) {
 
             row = [];
             field = "";
+
         } else {
             field += char;
         }
     }
 
     if (field !== "" || row.length > 0) {
+
         row.push(field.trim());
 
         if (row.some(cell => cell !== "")) {
@@ -384,6 +464,7 @@ function parseCSVActions(text) {
 /* CONVERSION DES NOMBRES */
 
 function nombreAction(value) {
+
     if (value == null || value === "") return null;
 
     const cleaned = String(value)
@@ -404,6 +485,7 @@ function nombreAction(value) {
 /* FORMATAGE */
 
 function formatNombre(value, decimals = 2) {
+
     if (value == null) return "—";
 
     return new Intl.NumberFormat("fr-BE", {
@@ -413,9 +495,34 @@ function formatNombre(value, decimals = 2) {
 }
 
 function formatEuro(value) {
+
     if (value == null) return "—";
 
     return formatNombre(value, 2) + " €";
+}
+
+
+/* FORMATAGE DES DISTANCES */
+
+function afficherDistance(element, distance) {
+
+    element.textContent =
+        (distance > 0 ? "+" : "") +
+        formatNombre(distance, 2) + " %";
+
+    element.classList.remove(
+        "course-positive",
+        "course-negative",
+        "course-neutral"
+    );
+
+    element.classList.add(
+        distance > 0
+            ? "course-positive"
+            : distance < 0
+                ? "course-negative"
+                : "course-neutral"
+    );
 }
 
 
@@ -426,13 +533,21 @@ async function chargerCoursASML() {
     const elementCours =
         document.getElementById("cours-actuel");
 
-    const elementDistance =
+    const elementDistanceATH =
         document.getElementById("distance-ath");
+
+    const elementDistanceATL =
+        document.getElementById("distance-atl");
 
     const elementStatut =
         document.getElementById("statut-cours");
 
-    if (!elementCours || !elementDistance || !elementStatut) {
+    if (
+        !elementCours ||
+        !elementDistanceATH ||
+        !elementDistanceATL ||
+        !elementStatut
+    ) {
         console.error("Un élément d'affichage ASML est introuvable.");
         return;
     }
@@ -447,6 +562,10 @@ async function chargerCoursASML() {
     }
 
     try {
+
+        if (ATH_ASML === null || ATL_ASML === null) {
+            await chargerReferencesASML();
+        }
 
         const response = await fetch(
             ACTIONS_CSV_URL + "&t=" + Date.now(),
@@ -478,29 +597,17 @@ async function chargerCoursASML() {
         const distanceATH =
             ((spotLocal / ATH_ASML) - 1) * 100;
 
+        const distanceATL =
+            ((spotLocal / ATL_ASML) - 1) * 100;
+
         elementCours.textContent = formatEuro(spotEuro);
 
-        elementDistance.textContent =
-            (distanceATH > 0 ? "+" : "") +
-            formatNombre(distanceATH, 2) + " %";
-
-        elementDistance.classList.remove(
-            "course-positive",
-            "course-negative",
-            "course-neutral"
-        );
-
-        elementDistance.classList.add(
-            distanceATH > 0
-                ? "course-positive"
-                : distanceATH < 0
-                    ? "course-negative"
-                    : "course-neutral"
-        );
+        afficherDistance(elementDistanceATH, distanceATH);
+        afficherDistance(elementDistanceATL, distanceATL);
 
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
-            "Distance ATH calculée avec le cours local.";
+            "Distances ATH et ATL calculées automatiquement.";
 
         asmlRetryStart = null;
 
@@ -521,7 +628,8 @@ async function chargerCoursASML() {
         } else {
 
             elementCours.textContent = "--";
-            elementDistance.textContent = "--";
+            elementDistanceATH.textContent = "--";
+            elementDistanceATL.textContent = "--";
 
             elementStatut.textContent =
                 "Données momentanément indisponibles. " +
