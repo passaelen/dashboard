@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF Séniors - Historique du cours</title>
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+.course-intro {
+    margin-bottom: 16px;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.course-stat {
+    min-width: 0;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 10px;
+}
+
+.course-stat small {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.course-stat strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.course-stat .sub-info {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.course-positive { color: #4ade80 !important; }
+.course-negative { color: #f87171 !important; }
+.course-neutral { color: #38bdf8 !important; }
+
+.chart-card {
+    padding: 12px;
+    overflow: hidden;
+}
+
+.chart-container {
+    width: 100%;
+    height: 600px;
+}
+
+.chart-container .tradingview-widget-container,
+.chart-container .tradingview-widget-container__widget {
+    width: 100%;
+    height: 100%;
+}
+
+.chart-note {
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.reference-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 13px;
+    flex-wrap: wrap;
+}
+
+.reference-line span {
+    display: inline-block;
+    width: 24px;
+    height: 2px;
+    background: #f59e0b;
+}
+
+.reference-line .atl-line {
+    background: #38bdf8;
+}
+
+@media (max-width: 600px) {
+    .course-stat { padding: 13px; }
+    .course-stat strong { font-size: 18px; }
+    .chart-container { height: 480px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <h2>⛏️ ETF Séniors</h2>
+            <small>Mines aurifères · VanEck</small>
+        </div>
+
+        <div class="header-right">
+            <a href="../index.html" class="badge">← Retour</a>
+        </div>
+    </div>
+
+    <!-- IDENTIFICATION -->
+    <div class="card highlight">
+        <small style="color:#38bdf8;">
+            HISTORIQUE DU COURS · XETRA
+        </small>
+
+        <h2 style="margin-top:6px;">VanEck Gold Miners UCITS ETF</h2>
+
+        <div style="color:#94a3b8;">
+            ETF d'actions de sociétés minières aurifères · Cotation en euros
+        </div>
+
+        <div style="margin-top:12px; color:#94a3b8;">
+            Ticker : G2X
+            &nbsp;·&nbsp;
+            ISIN : IE00BQQP9F84
+            &nbsp;·&nbsp;
+            Devise : EUR
+        </div>
+    </div>
+
+    <!-- REPÈRES DE MARCHÉ -->
+    <div class="card">
+        <h3>📊 Repères de marché</h3>
+
+        <div class="course-grid">
+
+            <div class="course-stat">
+                <small>Cours actuel</small>
+                <strong id="cours-actuel">Chargement...</strong>
+                <span class="sub-info">Source : Google Sheets · EUR</span>
+            </div>
+
+            <div class="course-stat">
+                <small>Plus haut de référence (ATH)</small>
+                <strong>116,30 €</strong>
+                <span class="sub-info">Référence ETF/etf.js · EUR</span>
+            </div>
+
+            <div class="course-stat">
+                <small>Distance ATH</small>
+                <strong id="distance-ath">--</strong>
+                <span class="sub-info">Calculée en EUR</span>
+            </div>
+
+            <div class="course-stat">
+                <small>Plus bas de référence (ATL)</small>
+                <strong>69,09 €</strong>
+                <span class="sub-info">Référence ETF/etf.js · EUR</span>
+            </div>
+
+            <div class="course-stat">
+                <small>Distance ATL</small>
+                <strong id="distance-atl">--</strong>
+                <span class="sub-info">Calculée en EUR</span>
+            </div>
+
+            <div class="course-stat">
+                <small>Période affichée</small>
+                <strong>1 an</strong>
+                <span class="sub-info">Bougies journalières</span>
+            </div>
+
+        </div>
+
+        <div class="chart-note" id="statut-cours">
+            Actualisation des données en cours...
+        </div>
+    </div>
+
+    <!-- GRAPHIQUE TRADINGVIEW -->
+    <div class="card">
+        <h3>📈 Évolution historique du cours</h3>
+
+        <p class="course-intro">
+            Graphique interactif sur un an. Tu peux zoomer,
+            déplacer le graphique et consulter les cours historiques.
+        </p>
+
+        <div class="chart-card">
+            <div class="chart-container">
+
+                <div class="tradingview-widget-container"
+                     style="height:100%;width:100%;">
+
+                    <div class="tradingview-widget-container__widget"
+                         style="height:calc(100% - 32px);width:100%;">
+                    </div>
+
+                    <div class="tradingview-widget-copyright">
+                        <a href="https://www.tradingview.com/symbols/XETR-G2X/"
+                           rel="noopener nofollow"
+                           target="_blank">
+                            <span style="color:#38bdf8;">G2X chart</span>
+                        </a>
+                        <span style="color:#94a3b8;"> by TradingView</span>
+                    </div>
+
+                    <script
+                        type="text/javascript"
+                        src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+                        async>
+                    {
+                        "autosize": true,
+                        "symbol": "XETR:G2X",
+                        "interval": "D",
+                        "range": "12M",
+                        "timezone": "Europe/Brussels",
+                        "theme": "dark",
+                        "style": "1",
+                        "locale": "fr",
+                        "allow_symbol_change": false,
+                        "calendar": false,
+                        "hide_side_toolbar": false,
+                        "hide_top_toolbar": false,
+                        "hide_legend": false,
+                        "hide_volume": false,
+                        "withdateranges": true,
+                        "save_image": false,
+                        "details": false,
+                        "hotlist": false,
+                        "support_host": "https://www.tradingview.com"
+                    }
+                    </script>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="reference-line">
+            <span></span>
+            ATH de référence : 116,30 €
+            <span class="atl-line"></span>
+            ATL de référence : 69,09 €
+        </div>
+
+        <p class="chart-note">
+            Les niveaux ATH et ATL sont affichés comme repères.
+            Les lignes correspondantes ne sont pas tracées automatiquement
+            dans le widget TradingView.
+        </p>
+    </div>
+
+    <!-- INFORMATIONS -->
+    <div class="card">
+        <h3>ℹ️ À propos des données</h3>
+
+        <p class="course-intro">
+            Le cours actuel est récupéré directement depuis l'onglet ETF
+            du Google Sheet. La recherche s'effectue à partir de l'ISIN
+            IE00BQQP9F84 et le cours est affiché en euros.
+        </p>
+
+        <p class="course-intro">
+            Les références ATH (116,30 €) et ATL (69,09 €) proviennent
+            des constantes ETF_ATH.seniors et ETF_ATL.seniors de ETF/etf.js.
+            Les distances sont calculées par rapport au cours actuel.
+        </p>
+
+        <p class="course-intro">
+            Le graphique historique est fourni par TradingView.
+            Les cotations peuvent présenter un léger décalage selon
+            les conditions de diffusion des données de marché.
+        </p>
+    </div>
+
+</div>
+
+<!-- GOOGLE SHEETS - COURS ET DISTANCES ATH / ATL -->
+<script>
+
+const ETF_CSV_URL =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
+
+const ISIN_ETF = "IE00BQQP9F84";
+const ETF_ATH = 116.30;
+const ETF_ATL = 69.09;
+
+let retryTimer = null;
+let retryStart = null;
+
+const RETRY_INTERVAL = 2000;
+const RETRY_MAX = 30000;
+
+
+/* LECTURE CSV */
+
+function parseCSVETF(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && insideQuotes && next === '"') {
+            field += '"';
+            i++;
+        } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+        } else if (char === "," && !insideQuotes) {
+            row.push(field.trim());
+            field = "";
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+            if (char === "\r" && next === "\n") i++;
+
+            row.push(field.trim());
+
+            if (row.some(cell => cell !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+            field = "";
+        } else {
+            field += char;
+        }
+    }
+
+    if (field !== "" || row.length > 0) {
+        row.push(field.trim());
+
+        if (row.some(cell => cell !== "")) {
+            rows.push(row);
+        }
+    }
+
+    return rows;
+}
+
+
+/* CONVERSION DES NOMBRES */
+
+function nombreETF(value) {
+    if (value == null || value === "") return null;
+
+    const cleaned = String(value)
+        .replace(/\u202f/g, "")
+        .replace(/\u00a0/g, "")
+        .replace(/\s/g, "")
+        .replace(/[^\d,.-]/g, "")
+        .replace(/\./g, "")
+        .replace(",", ".");
+
+    if (cleaned === "") return null;
+
+    const number = Number(cleaned);
+
+    return Number.isFinite(number) ? number : null;
+}
+
+
+/* FORMATAGE */
+
+function formatNombre(value, decimals = 2) {
+    if (value == null) return "—";
+
+    return new Intl.NumberFormat("fr-BE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    }).format(value);
+}
+
+function formatEuro(value) {
+    if (value == null) return "—";
+    return formatNombre(value, 2) + " €";
+}
+
+function formatPourcentage(value) {
+    if (value == null) return "—";
+
+    return (value > 0 ? "+" : "") +
+        formatNombre(value, 2) + " %";
+}
+
+
+/* CHARGEMENT ETF OR */
+
+async function chargerCoursETFSeniors() {
+
+    const elementCours =
+        document.getElementById("cours-actuel");
+
+    const elementDistanceATH =
+        document.getElementById("distance-ath");
+
+    const elementDistanceATL =
+        document.getElementById("distance-atl");
+
+    const elementStatut =
+        document.getElementById("statut-cours");
+
+    if (!elementCours || !elementDistanceATH ||
+        !elementDistanceATL || !elementStatut) {
+        console.error("Élément d'affichage introuvable.");
+        return;
+    }
+
+    if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+    }
+
+    if (retryStart === null) {
+        retryStart = Date.now();
+    }
+
+    try {
+
+        const response = await fetch(
+            ETF_CSV_URL + "&t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP " + response.status);
+        }
+
+        const csvText = await response.text();
+        const rows = parseCSVETF(csvText);
+
+        if (!rows.length) {
+            throw new Error("Google Sheets n'a retourné aucune donnée.");
+        }
+
+        // Recherche de la colonne ISIN dans l'en-tête.
+        const header = rows[0].map(cell =>
+            String(cell).toLowerCase().normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+        );
+
+        let isinIndex = header.findIndex(cell =>
+            cell.includes("isin")
+        );
+
+        let spotIndex = header.findIndex(cell =>
+            cell === "spot" || cell.includes("spot")
+        );
+
+        // Structure de secours correspondant à l'onglet ETF :
+        // colonne B = ISIN, colonne D = Spot.
+        if (isinIndex < 0) isinIndex = 1;
+        if (spotIndex < 0) spotIndex = 3;
+
+        const row = rows.find((ligne, index) =>
+            index > 0 &&
+            String(ligne[isinIndex] || "").trim().toUpperCase() === ISIN_ETF
+        );
+
+        if (!row) {
+            throw new Error("ETF Séniors introuvable dans Google Sheets.");
+        }
+
+        const spotEuro = nombreETF(row[spotIndex]);
+
+        if (spotEuro == null || spotEuro <= 0) {
+            throw new Error("Cours ETF Séniors momentanément indisponible.");
+        }
+
+        // Distances calculées en euros par rapport aux références.
+        const distanceATH =
+            ((spotEuro / ETF_ATH) - 1) * 100;
+
+        const distanceATL =
+            ((spotEuro / ETF_ATL) - 1) * 100;
+
+        elementCours.textContent = formatEuro(spotEuro);
+
+        elementDistanceATH.textContent =
+            formatPourcentage(distanceATH);
+
+        elementDistanceATL.textContent =
+            formatPourcentage(distanceATL);
+
+        elementDistanceATH.classList.remove(
+            "course-positive",
+            "course-negative",
+            "course-neutral"
+        );
+
+        elementDistanceATH.classList.add(
+            distanceATH > 0
+                ? "course-positive"
+                : distanceATH < 0
+                    ? "course-negative"
+                    : "course-neutral"
+        );
+
+        elementDistanceATL.classList.remove(
+            "course-positive",
+            "course-negative",
+            "course-neutral"
+        );
+
+        elementDistanceATL.classList.add(
+            distanceATL > 0
+                ? "course-positive"
+                : distanceATL < 0
+                    ? "course-negative"
+                    : "course-neutral"
+        );
+
+        elementStatut.textContent =
+            "Cours récupéré depuis Google Sheets · " +
+            "Distances ATH / ATL calculées en EUR.";
+
+        retryStart = null;
+
+    } catch (error) {
+
+        console.error("Erreur chargement ETF Séniors :", error);
+
+        elementStatut.textContent =
+            "Chargement des données en attente...";
+
+        if (Date.now() - retryStart < RETRY_MAX) {
+
+            retryTimer = setTimeout(
+                chargerCoursETFSeniors,
+                RETRY_INTERVAL
+            );
+
+        } else {
+
+            elementCours.textContent = "--";
+            elementDistanceATH.textContent = "--";
+            elementDistanceATL.textContent = "--";
+
+            elementStatut.textContent =
+                "Données momentanément indisponibles. " +
+                "Le graphique TradingView reste accessible.";
+
+            retryStart = null;
+        }
+    }
+}
+
+
+/* LANCEMENT */
+
+chargerCoursETFSeniors();
+
+</script>
+
+</body>
+</html>
