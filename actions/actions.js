@@ -18,7 +18,7 @@ const ACTIONS_ATH = {
 };
 
 // ATL exprimés dans la devise du cours local sur Boléro 1 an
-const ACTIONS_ATH = {
+const ACTIONS_ATL = {
   TTE: 53.29,
   BAE: 1622.00,
   RO: 301.20,
