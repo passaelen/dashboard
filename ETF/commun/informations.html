@@ -1,40 +1,50 @@
+<!-- INFORMATIONS --><div class="card">
+    <h3>ℹ️ À propos des données</h3><p class="course-intro">
+    <strong>📊 Cours actuel</strong><br>
+    Les cours sont récupérés automatiquement depuis Google Sheets,
+    dans l'onglet ETF. Chaque instrument est identifié à partir de son ISIN
+    afin de garantir la correspondance avec la bonne ligne de données.
+    Le cours est affiché en euros (EUR).
+    <br>
+    <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv"
+       target="_blank"
+       rel="noopener noreferrer">
+        Consulter les données publiées sur Google Sheets ↗
+    </a>
+</p>
 
-<!-- INFORMATIONS -->
-<div class="card">
-    <h3>ℹ️ À propos des données</h3>
+<p class="course-intro">
+    <strong>📐 Références ATH / ATL</strong><br>
+    Les niveaux ATH (plus haut annuel de référence) et ATL (plus bas annuel
+    de référence) correspondent aux valeurs relevées sur Bolero pour
+    chaque instrument. Ces références sont centralisées dans le fichier
+    <code>ETF/etf.js</code> et récupérées automatiquement par les fiches
+    graphiques. Les distances par rapport à ces niveaux sont calculées
+    à partir du cours actuel dans la devise locale de cotation.
+</p>
 
-    <p class="course-intro">
-        Le cours actuel est récupéré automatiquement depuis le Google Sheets
-        du portefeuille. La recherche s'effectue à partir de l'ISIN de
-        l'instrument et le cours est affiché en euros (EUR).
-        <br>
-        <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv"
-           target="_blank"
-           rel="noopener noreferrer">
-            Consulter les données publiées sur Google Sheets ↗
-        </a>
-    </p>
+<p class="course-intro">
+    <strong>📈 Graphique historique</strong><br>
+    Les graphiques sont intégrés via TradingView. Ils permettent de
+    visualiser l'évolution des cours, de consulter les données historiques
+    disponibles et d'analyser les mouvements du marché grâce aux outils
+    de navigation et de zoom.
+</p>
 
-    <p class="course-intro">
-        Les références ATH (plus haut sur un an) et ATL (plus bas sur un an)
-        correspondent aux niveaux relevés sur Bolero pour chaque instrument.
-        Ces valeurs sont ensuite centralisées dans le fichier
-        <code>ETF/etf.js</code>. Les distances affichées par rapport à ces
-        références sont calculées automatiquement à partir du cours actuel
-        en euros.
-    </p>
+<p class="course-intro">
+    <strong>🔄 Actualisation et fiabilité</strong><br>
+    Le chargement du cours actuel et celui du graphique sont indépendants.
+    Les données Google Sheets sont récupérées avec une requête sans cache
+    navigateur. En cas d'indisponibilité temporaire, le système effectue
+    automatiquement de nouvelles tentatives de chargement.
+</p>
 
-    <p class="course-intro">
-        Le graphique historique est fourni par TradingView.
-        Il permet de visualiser l'évolution du cours et de consulter
-        les données historiques disponibles sur la période sélectionnée.
-    </p>
+<p class="course-intro">
+    <strong>ℹ️ Écart éventuel entre les cotations</strong><br>
+    Le cours affiché dans la fiche et celui visible sur TradingView
+    peuvent présenter un léger décalage. Ces différences peuvent provenir
+    des horaires de cotation, de la place boursière ou des conditions
+    de diffusion des données de marché.
+</p>
 
-    <p class="course-intro">
-        Le cours utilisé pour les calculs provient de Google Sheets,
-        tandis que le graphique utilise les données de TradingView.
-        De légers écarts peuvent donc apparaître entre les deux sources,
-        notamment en fonction du marché de cotation et des délais
-        de diffusion des données.
-    </p>
 </div>
