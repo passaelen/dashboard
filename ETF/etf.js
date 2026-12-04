@@ -62,3 +62,15 @@ const ETF_CONFIG = [
   { isin: "IE00BVFZGD11", ticker: "OLJD", name: "Pétrole" }
 ];
 
+
+// Pages descriptives des ETF
+
+const ACTIONS_PAGES = {
+  ACWE: "totalenergies.html",
+  VWCE: "bae.html",
+  WGLD: "roche.html",
+  WSLV: "asml.html",
+  G2X: "mastercard.html",
+  G2XJ: "grsl.html",
+  OLJD: "nvidia.html"
+};
