@@ -20,3 +20,25 @@ const ETF_ATL = {
   petrole_OLJD: 30.59
   
 };
+
+
+// Devises locales à afficher dans les info-bulles
+
+const ETF_DEVISES = {
+
+monde_ACWE: { devise: "EUR", decimales: 2 },
+
+monde_VWCE: { devise: "EUR", decimales: 2 },
+
+or_WGLD: { devise: "EUR", decimales: 2 },
+
+argent_WSLV: { devise: "EUR", decimales: 4 },
+
+seniors_G2X: { devise: "EUR", decimales: 2 },
+
+juniors_G2XJ: { devise: "EUR", decimales: 2 },
+
+petrole_OLJD: { devise: "EUR", decimales: 2 }
+
+
+};
