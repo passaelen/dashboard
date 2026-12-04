@@ -1,15 +1,16 @@
+
 // ============================================
 // ETF - PORTEFEUILLE
 // Source : Google Sheets / onglet ETF
 // ============================================
 
-const ETF_COURS_CSV_URL ="https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
+const ETF_COURS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
 
 
+// ============================================
+// ATH exprimés dans la devise du cours local
+// ============================================
 
-
-
- // ATH exprimés dans la devise du cours local chez Boléro (haut/Bas 1 an)
 const ETF_ATH = {
   monde_ACWE: 296.22,
   monde_VWCE: 173.96,
@@ -32,7 +33,7 @@ const ETF_ATL = {
 
 
 // --------------------------------------------
-// Devises locales à afficher dans les info-bulles
+// Devises locales
 // --------------------------------------------
 
 const ETF_DEVISES = {
@@ -77,7 +78,7 @@ const ETF_PAGES = {
 
 
 // --------------------------------------------
-// Gestion de l'attente des ETF
+// Gestion des nouvelles tentatives
 // --------------------------------------------
 
 let etfRetryTimer = null;
@@ -109,7 +110,6 @@ function parseCSVETF(text) {
   let field = "";
   let insideQuotes = false;
 
-  // Suppression du BOM éventuel
   text = text.replace(/^\uFEFF/, "");
 
   for (let i = 0; i < text.length; i++) {
@@ -232,8 +232,8 @@ async function chargerETF() {
   const totalElement = document.getElementById("etf-total");
   const updateElement = document.getElementById("etf-update");
 
+  // Sécurité : le tableau n'existe pas sur cette page
   if (!tbody) {
-    console.error("Élément etf-body introuvable.");
     return;
   }
 
@@ -249,8 +249,11 @@ async function chargerETF() {
   let attenteETF = false;
 
   try {
+    // Construction correcte de l'URL CSV
+    const separator = ETF_COURS_CSV_URL.includes("?") ? "&" : "?";
+
     const response = await fetch(
-      ETF_CSV_URL + "&t=" + Date.now(),
+      ETF_COURS_CSV_URL + separator + "t=" + Date.now(),
       { cache: "no-store" }
     );
 
@@ -434,7 +437,23 @@ async function chargerETF() {
 
 
 // --------------------------------------------
-// Lancement
+// Initialisation sécurisée
 // --------------------------------------------
 
-document.addEventListener("DOMContentLoaded", chargerETF);
+function initialiserETF() {
+  // On ne lance le tableau que sur une page qui le contient
+  if (document.getElementById("etf-body")) {
+    chargerETF();
+  }
+}
+
+
+// --------------------------------------------
+// Lancement compatible avec le chargement DOM
+// --------------------------------------------
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiserETF);
+} else {
+  initialiserETF();
+}
