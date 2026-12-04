@@ -275,35 +275,10 @@
         </p>
     </div>
 
-    <!-- INFORMATIONS -->
-    <div class="card">
-        <h3>ℹ️ À propos des données</h3>
 
-        <p class="course-intro">
-            Le cours actuel est récupéré directement depuis le Google Sheets
-            du portefeuille, dans l’onglet Actions. La recherche s’effectue
-            à partir de l’ISIN et le cours est affiché en euros.
-        </p>
+<!-- INFORMATIONS COMMUNES -->
+<div id="informations-communes"></div>
 
-        <p class="course-intro">
-            Les références ATH (plus haut historique) et ATL (plus bas historique)
-            sont définies dans le fichier <code>actions.js</code>.
-            Elles sont récupérées automatiquement. Les distances affichées
-            sont calculées en CAD à partir du cours local de GR Silver Mining.
-        </p>
-
-        <p class="course-intro">
-            Le graphique historique est fourni par TradingView. Il permet de
-            consulter l’évolution du cours ainsi que les données historiques
-            disponibles, notamment les plus hauts et plus bas sur un an.
-        </p>
-
-        <p class="course-intro">
-            Les cotations affichées sur le graphique peuvent présenter un léger
-            décalage par rapport au cours actuel, selon le marché de cotation
-            et les conditions de diffusion des données de marché.
-        </p>
-    </div>
 
 </div>
 
@@ -659,5 +634,23 @@ chargerCoursGRSL();
 
 </script>
 
+
+<script>
+fetch("commun/informations.html")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erreur de chargement des informations");
+        }
+        return response.text();
+    })
+    .then(html => {
+        document.getElementById("informations-communes").innerHTML = html;
+    })
+    .catch(error => console.error(error));
+</script>
+    
+    
+
+    
 </body>
 </html>
