@@ -1,4 +1,5 @@
-// ATH exprimés dans la devise du cours local chez Boléro (haut/Bas 1 an)
+
+ // ATH exprimés dans la devise du cours local chez Boléro (haut/Bas 1 an)
 const ETF_ATH = {
   monde_ACWE: 296.22,
   monde_VWCE: 173.96,
@@ -20,50 +21,39 @@ const ETF_ATL = {
 };
 
 
-
+// --------------------------------------------
 // Devises locales à afficher dans les info-bulles
+// --------------------------------------------
 
 const ETF_DEVISES = {
-monde_ACWE: { devise: "EUR", decimales: 2 },
-
-monde_VWCE: { devise: "EUR", decimales: 2 },
-
-or_WGLD: { devise: "EUR", decimales: 2 },
-
-argent_WSLV: { devise: "EUR", decimales: 4 },
-
-seniors_G2X: { devise: "EUR", decimales: 2 },
-
-juniors_G2XJ: { devise: "EUR", decimales: 2 },
-
-petrole_OLJD: { devise: "EUR", decimales: 2 }
+  monde_ACWE: { devise: "EUR", decimales: 2 },
+  monde_VWCE: { devise: "EUR", decimales: 2 },
+  or_WGLD: { devise: "EUR", decimales: 2 },
+  argent_WSLV: { devise: "EUR", decimales: 4 },
+  seniors_G2X: { devise: "EUR", decimales: 2 },
+  juniors_G2XJ: { devise: "EUR", decimales: 2 },
+  petrole_OLJD: { devise: "EUR", decimales: 2 }
 };
 
 
-
-
-
-
+// --------------------------------------------
 // Référentiel des ETF
+// --------------------------------------------
 
 const ETF_CONFIG = [
-  { isin: "IE00B44Z5B48", ticker: "ACWE", name: "ACWE" },
-
-  { isin: "IE00BK5BQT80", ticker: "VWCE", name: "VWCE" },
-
-  { isin: "JE00BN2CJ301", ticker: "WGLD", name: "Or" },
-
-  { isin: "JE00BQRFDY49", ticker: "WSLV", name: "Argent" },
-
-  { isin: "IE00BQQP9F84", ticker: "G2X", name: "Seniors" },
-
-  { isin: "IE00BQQP9G91", ticker: "G2XJ", name: "Juniors" },
-
-  { isin: "IE00BVFZGD11", ticker: "OLJD", name: "Pétrole" }
+  { isin: "IE00B44Z5B48", ticker: "ACWE", name: "ACWE", key: "monde_ACWE" },
+  { isin: "IE00BK5BQT80", ticker: "VWCE", name: "VWCE", key: "monde_VWCE" },
+  { isin: "JE00BN2CJ301", ticker: "WGLD", name: "Or", key: "or_WGLD" },
+  { isin: "JE00BQRFDY49", ticker: "WSLV", name: "Argent", key: "argent_WSLV" },
+  { isin: "IE00BQQP9F84", ticker: "G2X", name: "Seniors", key: "seniors_G2X" },
+  { isin: "IE00BQQP9G91", ticker: "G2XJ", name: "Juniors", key: "juniors_G2XJ" },
+  { isin: "IE00BVFZGD11", ticker: "OLJD", name: "Pétrole", key: "petrole_OLJD" }
 ];
 
 
+// --------------------------------------------
 // Pages descriptives des ETF
+// --------------------------------------------
 
 const ETF_PAGES = {
   ACWE: "etf-monde-spyy.html",
@@ -76,7 +66,10 @@ const ETF_PAGES = {
 };
 
 
+// --------------------------------------------
 // Gestion de l'attente des ETF
+// --------------------------------------------
+
 let etfRetryTimer = null;
 let etfRetryStart = null;
 
@@ -85,7 +78,7 @@ const ETF_RETRY_MAX = 30000;
 
 
 // --------------------------------------------
-// Navigation vers une fiche etf
+// Navigation vers une fiche ETF
 // --------------------------------------------
 
 function goToETFPage(element, page) {
@@ -199,8 +192,8 @@ function formatPourcentageETF(value) {
 // Info-bulle : cours dans la devise locale
 // --------------------------------------------
 
-function obtenirInfoSpotETF(ticker, spotLocal) {
-  const config = ETF_DEVISES[ticker];
+function obtenirInfoSpotETF(etf, spotLocal) {
+  const config = ETF_DEVISES[etf.key];
 
   if (!config || spotLocal == null) return "";
 
@@ -328,7 +321,7 @@ async function chargerETF() {
       totalPortefeuille += valeur ?? 0;
 
       // Calcul de la distance ATH avec le cours local
-      const ath = ETF_ATH[etf.ticker];
+      const ath = ETF_ATH[etf.key];
       const distanceATH = calculDistanceATHETF(spotLocal, ath);
 
       const classeBenefice =
@@ -354,7 +347,7 @@ async function chargerETF() {
       const affichageSpot = formatEuroETF(spotEuro);
 
       // Info-bulle pour le cours local
-      const infoSpot = obtenirInfoSpotETF(etf.ticker, spotLocal);
+      const infoSpot = obtenirInfoSpotETF(etf, spotLocal);
 
       const attributInfoSpot = infoSpot
         ? `class="spot-tooltip"
@@ -431,19 +424,7 @@ async function chargerETF() {
 
 
 // --------------------------------------------
-// Navigation vers une fiche ETF
-// --------------------------------------------
-
-function goToETFPage(element, page) {
-  if (!page) return;
-
-  window.location.href = "ETF/" + page;
-}
-
-
-// --------------------------------------------
 // Lancement
 // --------------------------------------------
 
 document.addEventListener("DOMContentLoaded", chargerETF);
-
