@@ -3,8 +3,7 @@
 // Source : Google Sheets / onglet ETF
 // ============================================
 
-const ETF_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
+const ETF_COURS_CSV_URL ="https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
 
 
 
