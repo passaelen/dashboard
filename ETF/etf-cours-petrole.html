@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
 <title>ETC Pétrole - Historique du cours</title>
 
 <link rel="stylesheet" href="../style.css">
 
 <style>
+/* --------------------------------------------
+   HISTORIQUE ETF - STYLES LOCAUX
+-------------------------------------------- */
+
 .course-intro {
     margin-bottom: 16px;
     color: #94a3b8;
@@ -32,9 +37,9 @@
 
 .course-stat small {
     display: block;
+    margin-bottom: 8px;
     color: #94a3b8;
     font-size: 12px;
-    margin-bottom: 8px;
 }
 
 .course-stat strong {
@@ -54,7 +59,7 @@
 
 .course-positive { color: #4ade80 !important; }
 .course-negative { color: #f87171 !important; }
-.course-neutral { color: #38bdf8 !important; }
+.course-neutral  { color: #38bdf8 !important; }
 
 .chart-card {
     padding: 12px;
@@ -82,11 +87,11 @@
 .reference-line {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 12px;
     color: #94a3b8;
     font-size: 13px;
-    flex-wrap: wrap;
 }
 
 .reference-line span {
@@ -98,6 +103,14 @@
 
 .reference-line .atl-line {
     background: #38bdf8;
+}
+
+#statut-cours {
+    min-height: 18px;
+}
+
+#informations-communes:empty {
+    display: none;
 }
 
 @media (max-width: 600px) {
@@ -115,7 +128,7 @@
     <!-- HEADER -->
     <div class="header">
         <div class="header-left">
-            <h2>🛢️ ETC Pétrole</h2>
+            <h2>🛢️ ETC Pétrole 🛢️</h2>
             <small>Pétrole Brent · WisdomTree</small>
         </div>
 
@@ -130,7 +143,9 @@
             HISTORIQUE DU COURS · XETRA
         </small>
 
-        <h2 style="margin-top:6px;">WisdomTree Bloomberg Brent Crude Oil</h2>
+        <h2 style="margin-top:6px;">
+            WisdomTree Bloomberg Brent Crude Oil
+        </h2>
 
         <div style="color:#94a3b8;">
             ETC exposé aux contrats à terme sur le Brent · Cotation en euros
@@ -159,7 +174,7 @@
 
             <div class="course-stat">
                 <small>Plus haut de référence (ATH)</small>
-                <strong>84,05 €</strong>
+                <strong id="ath-reference">Chargement...</strong>
                 <span class="sub-info">Référence ETF/etf.js · EUR</span>
             </div>
 
@@ -171,7 +186,7 @@
 
             <div class="course-stat">
                 <small>Plus bas de référence (ATL)</small>
-                <strong>30,59 €</strong>
+                <strong id="atl-reference">Chargement...</strong>
                 <span class="sub-info">Référence ETF/etf.js · EUR</span>
             </div>
 
@@ -189,7 +204,7 @@
 
         </div>
 
-        <div class="chart-note" id="statut-cours">
+        <div class="chart-note" id="statut-cours" role="status" aria-live="polite">
             Actualisation des données en cours...
         </div>
     </div>
@@ -205,7 +220,6 @@
 
         <div class="chart-card">
             <div class="chart-container">
-
                 <div class="tradingview-widget-container"
                      style="height:100%;width:100%;">
 
@@ -248,16 +262,18 @@
                         "support_host": "https://www.tradingview.com"
                     }
                     </script>
-
                 </div>
             </div>
         </div>
 
         <div class="reference-line">
             <span></span>
-            ATH de référence : 84,05 €
+            ATH de référence :
+            <strong id="ath-reference-graphique">Chargement...</strong>
+
             <span class="atl-line"></span>
-            ATL de référence : 30,59 €
+            ATL de référence :
+            <strong id="atl-reference-graphique">Chargement...</strong>
         </div>
 
         <p class="chart-note">
@@ -267,64 +283,92 @@
         </p>
     </div>
 
-        <!-- INFORMATIONS -->
-    <div class="card">
-        <h3>ℹ️ À propos des données</h3>
-
-        <p class="course-intro">
-            Le cours actuel est récupéré directement depuis le Google Sheets
-            du portefeuille, dans l’onglet correspondant (ETF ou Actions).
-            La recherche s’effectue à partir de l’ISIN et le cours est affiché
-            dans la devise de référence de l’instrument.
-        </p>
-
-        <p class="course-intro">
-            Les références ATH (plus haut historique) et ATL (plus bas historique)
-            sont définies dans les fichiers JavaScript du portefeuille
-            (<code>ETF/etf.js</code> ou <code>actions/actions.js</code>,
-            selon l’instrument). Les distances affichées par rapport à ces
-            références sont calculées automatiquement à partir du cours actuel.
-        </p>
-
-        <p class="course-intro">
-            Le graphique historique est fourni par TradingView. Il permet de
-            consulter l’évolution du cours ainsi que les données historiques
-            disponibles, notamment les plus hauts et plus bas sur un an.
-        </p>
-
-        <p class="course-intro">
-            Les cotations affichées sur le graphique peuvent présenter un léger
-            décalage par rapport au cours actuel, selon le marché de cotation
-            et les conditions de diffusion des données de marché.
-        </p>
-    </div>
+    <!-- INFORMATIONS COMMUNES -->
+    <div id="informations-communes"></div>
 
 </div>
 
-<!-- GOOGLE SHEETS - COURS ET DISTANCES ATH / ATL -->
 <script>
+"use strict";
 
-const ETF_CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
+// --------------------------------------------
+// CONFIGURATION
+// --------------------------------------------
+
+// Fichier central contenant l'URL CSV, les ATH et les ATL.
+const ETF_JS_URL = "etf.js";
 
 const ISIN_ETF = "IE00BVFZGD11";
-const ETF_ATH = 84.05;
-const ETF_ATL = 30.59;
+const CLE_ETF = "petrole_OLJD";
 
-let retryTimer = null;
-let retryStart = null;
+const ETF_COURS_RETRY_INTERVAL = 2000;
+const ETF_COURS_RETRY_MAX = 30000;
 
-const RETRY_INTERVAL = 2000;
-const RETRY_MAX = 30000;
+let etfCoursATH = null;
+let etfCoursATL = null;
+let etfCoursCSVUrl = null;
+
+let retryTimerETFCours = null;
+let retryStartETFCours = null;
 
 
-/* LECTURE CSV */
+// --------------------------------------------
+// OUTILS DOM
+// --------------------------------------------
 
-function parseCSVETF(text) {
+function obtenirElement(id) {
+    const element = document.getElementById(id);
+
+    if (!element) {
+        console.error("Élément HTML introuvable :", id);
+    }
+
+    return element;
+}
+
+
+// --------------------------------------------
+// CHARGEMENT DES INFORMATIONS COMMUNES
+// --------------------------------------------
+
+async function chargerInformationsCommunes() {
+    const conteneur = obtenirElement("informations-communes");
+
+    if (!conteneur) return;
+
+    try {
+        // Chemin conservé selon le modèle ACWE validé.
+        const response = await fetch(
+            "commun/informations.html?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP " + response.status);
+        }
+
+        conteneur.innerHTML = await response.text();
+
+    } catch (error) {
+        console.error(
+            "Erreur lors du chargement des informations communes :",
+            error
+        );
+    }
+}
+
+
+// --------------------------------------------
+// LECTURE CSV
+// --------------------------------------------
+
+function parseCSVETFCours(text) {
     const rows = [];
     let row = [];
     let field = "";
     let insideQuotes = false;
+
+    text = text.replace(/^\uFEFF/, "");
 
     for (let i = 0; i < text.length; i++) {
         const char = text[i];
@@ -366,20 +410,28 @@ function parseCSVETF(text) {
 }
 
 
-/* CONVERSION DES NOMBRES */
+// --------------------------------------------
+// CONVERSION DES NOMBRES
+// Format Google Sheets / belge
+// --------------------------------------------
 
-function nombreETF(value) {
+function nombreETFCours(value) {
     if (value == null || value === "") return null;
 
-    const cleaned = String(value)
+    let cleaned = String(value)
         .replace(/\u202f/g, "")
         .replace(/\u00a0/g, "")
         .replace(/\s/g, "")
-        .replace(/[^\d,.-]/g, "")
-        .replace(/\./g, "")
-        .replace(",", ".");
+        .replace(/[^\d,.-]/g, "");
 
     if (cleaned === "") return null;
+
+    // Virgule décimale belge.
+    if (cleaned.includes(",")) {
+        cleaned = cleaned
+            .replace(/\./g, "")
+            .replace(",", ".");
+    }
 
     const number = Number(cleaned);
 
@@ -387,9 +439,11 @@ function nombreETF(value) {
 }
 
 
-/* FORMATAGE */
+// --------------------------------------------
+// FORMATAGE
+// --------------------------------------------
 
-function formatNombre(value, decimals = 2) {
+function formatNombreETFCours(value, decimals = 2) {
     if (value == null) return "—";
 
     return new Intl.NumberFormat("fr-BE", {
@@ -398,54 +452,176 @@ function formatNombre(value, decimals = 2) {
     }).format(value);
 }
 
-function formatEuro(value) {
+function formatEuroETFCours(value) {
     if (value == null) return "—";
-    return formatNombre(value, 2) + " €";
+
+    return formatNombreETFCours(value, 2) + " €";
 }
 
-function formatPourcentage(value) {
+function formatPourcentageETFCours(value) {
     if (value == null) return "—";
 
     return (value > 0 ? "+" : "") +
-        formatNombre(value, 2) + " %";
+        formatNombreETFCours(value, 2) + " %";
 }
 
 
-/* CHARGEMENT ETF OR */
+// --------------------------------------------
+// EXTRACTION ATH / ATL DEPUIS ETF.JS
+// --------------------------------------------
+
+function extraireValeurReference(javascript, nomConstante) {
+    const bloc = javascript.match(
+        new RegExp(
+            "const\\s+" + nomConstante +
+            "\\s*=\\s*\\{([\\s\\S]*?)\\};"
+        )
+    );
+
+    if (!bloc) {
+        throw new Error("Bloc " + nomConstante + " introuvable.");
+    }
+
+    const valeur = bloc[1].match(
+        new RegExp(
+            "(?:^|,)\\s*" + CLE_ETF +
+            "\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)"
+        )
+    );
+
+    if (!valeur) {
+        throw new Error(
+            "Référence " + CLE_ETF + " absente de " + nomConstante
+        );
+    }
+
+    const nombre = Number(valeur[1]);
+
+    if (!Number.isFinite(nombre) || nombre <= 0) {
+        throw new Error("Valeur invalide dans " + nomConstante);
+    }
+
+    return nombre;
+}
+
+
+// --------------------------------------------
+// RÉCUPÉRATION CSV / ATH / ATL DEPUIS ETF.JS
+// --------------------------------------------
+
+async function chargerReferencesETFCours() {
+    const response = await fetch(
+        ETF_JS_URL + "?t=" + Date.now(),
+        { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Impossible de lire ETF/etf.js.");
+    }
+
+    const javascript = await response.text();
+
+    // Extraction de l'URL CSV.
+    const csvMatch = javascript.match(
+        /const\s+ETF_COURS_CSV_URL\s*=\s*["']([^"']+)["']/
+    );
+
+    if (!csvMatch) {
+        throw new Error(
+            "ETF_COURS_CSV_URL introuvable dans etf.js."
+        );
+    }
+
+    etfCoursCSVUrl = csvMatch[1];
+
+    // Extraction des références centralisées.
+    etfCoursATH = extraireValeurReference(javascript, "ETF_ATH");
+    etfCoursATL = extraireValeurReference(javascript, "ETF_ATL");
+
+    // Affichage ATH.
+    const athFormate = formatEuroETFCours(etfCoursATH);
+    const elementATH = obtenirElement("ath-reference");
+    const elementATHGraphique = obtenirElement("ath-reference-graphique");
+
+    if (elementATH) elementATH.textContent = athFormate;
+    if (elementATHGraphique) elementATHGraphique.textContent = athFormate;
+
+    // Affichage ATL.
+    const atlFormate = formatEuroETFCours(etfCoursATL);
+    const elementATL = obtenirElement("atl-reference");
+    const elementATLGraphique = obtenirElement("atl-reference-graphique");
+
+    if (elementATL) elementATL.textContent = atlFormate;
+    if (elementATLGraphique) elementATLGraphique.textContent = atlFormate;
+
+    return {
+        ath: etfCoursATH,
+        atl: etfCoursATL,
+        csvUrl: etfCoursCSVUrl
+    };
+}
+
+
+// --------------------------------------------
+// GESTION DES COULEURS
+// --------------------------------------------
+
+function appliquerCouleurDistance(element, valeur) {
+    if (!element) return;
+
+    element.classList.remove(
+        "course-positive",
+        "course-negative",
+        "course-neutral"
+    );
+
+    element.classList.add(
+        valeur > 0
+            ? "course-positive"
+            : valeur < 0
+                ? "course-negative"
+                : "course-neutral"
+    );
+}
+
+
+// --------------------------------------------
+// CHARGEMENT ETF OR
+// --------------------------------------------
 
 async function chargerCoursETFPetrole() {
+    const elementCours = obtenirElement("cours-actuel");
+    const elementDistanceATH = obtenirElement("distance-ath");
+    const elementDistanceATL = obtenirElement("distance-atl");
+    const elementStatut = obtenirElement("statut-cours");
 
-    const elementCours =
-        document.getElementById("cours-actuel");
-
-    const elementDistanceATH =
-        document.getElementById("distance-ath");
-
-    const elementDistanceATL =
-        document.getElementById("distance-atl");
-
-    const elementStatut =
-        document.getElementById("statut-cours");
-
-    if (!elementCours || !elementDistanceATH ||
-        !elementDistanceATL || !elementStatut) {
-        console.error("Élément d'affichage introuvable.");
+    if (
+        !elementCours ||
+        !elementDistanceATH ||
+        !elementDistanceATL ||
+        !elementStatut
+    ) {
         return;
     }
 
-    if (retryTimer) {
-        clearTimeout(retryTimer);
-        retryTimer = null;
+    if (retryTimerETFCours) {
+        clearTimeout(retryTimerETFCours);
+        retryTimerETFCours = null;
     }
 
-    if (retryStart === null) {
-        retryStart = Date.now();
+    if (retryStartETFCours === null) {
+        retryStartETFCours = Date.now();
     }
 
     try {
+        // Récupération CSV, ATH et ATL depuis ETF/etf.js.
+        const references = await chargerReferencesETFCours();
+
+        // Récupération du CSV Google Sheets.
+        const separator = references.csvUrl.includes("?") ? "&" : "?";
 
         const response = await fetch(
-            ETF_CSV_URL + "&t=" + Date.now(),
+            references.csvUrl + separator + "t=" + Date.now(),
             { cache: "no-store" }
         );
 
@@ -454,128 +630,103 @@ async function chargerCoursETFPetrole() {
         }
 
         const csvText = await response.text();
-        const rows = parseCSVETF(csvText);
+        const rows = parseCSVETFCours(csvText);
 
         if (!rows.length) {
-            throw new Error("Google Sheets n'a retourné aucune donnée.");
+            throw new Error(
+                "Google Sheets n'a retourné aucune donnée."
+            );
         }
 
-        // Recherche de la colonne ISIN dans l'en-tête.
-        const header = rows[0].map(cell =>
-            String(cell).toLowerCase().normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim()
-        );
-
-        let isinIndex = header.findIndex(cell =>
-            cell.includes("isin")
-        );
-
-        let spotIndex = header.findIndex(cell =>
-            cell === "spot" || cell.includes("spot")
-        );
-
-        // Structure de secours correspondant à l'onglet ETF :
-        // colonne B = ISIN, colonne D = Spot.
-        if (isinIndex < 0) isinIndex = 1;
-        if (spotIndex < 0) spotIndex = 3;
-
-        const row = rows.find((ligne, index) =>
-            index > 0 &&
-            String(ligne[isinIndex] || "").trim().toUpperCase() === ISIN_ETF
+        // Recherche par ISIN.
+        // Index 2 conservé selon la structure validée du modèle ACWE.
+        const row = rows.find(
+            ligne =>
+                String(ligne[2] || "")
+                    .trim()
+                    .toUpperCase() === ISIN_ETF
         );
 
         if (!row) {
-            throw new Error("ETC Pétrole introuvable dans Google Sheets.");
+            throw new Error(
+                "ETC Pétrole introuvable dans Google Sheets."
+            );
         }
 
-        const spotEuro = nombreETF(row[spotIndex]);
+        // Lecture du spot en euros (index 4).
+        const spotEuro = nombreETFCours(row[4]);
 
         if (spotEuro == null || spotEuro <= 0) {
-            throw new Error("Cours ETC Pétrole momentanément indisponible.");
+            throw new Error(
+                "Cours ETC Pétrole momentanément indisponible."
+            );
         }
 
-        // Distances calculées en euros par rapport aux références.
+        // Calcul des distances ATH / ATL.
         const distanceATH =
-            ((spotEuro / ETF_ATH) - 1) * 100;
+            ((spotEuro / references.ath) - 1) * 100;
 
         const distanceATL =
-            ((spotEuro / ETF_ATL) - 1) * 100;
+            ((spotEuro / references.atl) - 1) * 100;
 
-        elementCours.textContent = formatEuro(spotEuro);
-
+        // Affichage du cours et des distances.
+        elementCours.textContent = formatEuroETFCours(spotEuro);
         elementDistanceATH.textContent =
-            formatPourcentage(distanceATH);
-
+            formatPourcentageETFCours(distanceATH);
         elementDistanceATL.textContent =
-            formatPourcentage(distanceATL);
+            formatPourcentageETFCours(distanceATL);
 
-        elementDistanceATH.classList.remove(
-            "course-positive",
-            "course-negative",
-            "course-neutral"
-        );
+        // Application des couleurs.
+        appliquerCouleurDistance(elementDistanceATH, distanceATH);
+        appliquerCouleurDistance(elementDistanceATL, distanceATL);
 
-        elementDistanceATH.classList.add(
-            distanceATH > 0
-                ? "course-positive"
-                : distanceATH < 0
-                    ? "course-negative"
-                    : "course-neutral"
-        );
-
-        elementDistanceATL.classList.remove(
-            "course-positive",
-            "course-negative",
-            "course-neutral"
-        );
-
-        elementDistanceATL.classList.add(
-            distanceATL > 0
-                ? "course-positive"
-                : distanceATL < 0
-                    ? "course-negative"
-                    : "course-neutral"
-        );
-
+        // Statut de mise à jour.
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
-            "Distances ATH / ATL calculées en EUR.";
+            "Références ATH / ATL récupérées depuis ETF/etf.js · " +
+            "Distances calculées en EUR.";
 
-        retryStart = null;
+        retryStartETFCours = null;
 
     } catch (error) {
-
-        console.error("Erreur chargement ETC Pétrole :", error);
+        console.error(
+            "Erreur chargement ETC Pétrole :",
+            error
+        );
 
         elementStatut.textContent =
             "Chargement des données en attente...";
 
-        if (Date.now() - retryStart < RETRY_MAX) {
-
-            retryTimer = setTimeout(
+        if (
+            Date.now() - retryStartETFCours <
+            ETF_COURS_RETRY_MAX
+        ) {
+            retryTimerETFCours = setTimeout(
                 chargerCoursETFPetrole,
-                RETRY_INTERVAL
+                ETF_COURS_RETRY_INTERVAL
             );
 
         } else {
-
             elementCours.textContent = "--";
             elementDistanceATH.textContent = "--";
             elementDistanceATL.textContent = "--";
 
             elementStatut.textContent =
                 "Données momentanément indisponibles. " +
+                "Vérifie ETF/etf.js et Google Sheets. " +
                 "Le graphique TradingView reste accessible.";
 
-            retryStart = null;
+            retryStartETFCours = null;
         }
     }
 }
 
 
-/* LANCEMENT */
+// --------------------------------------------
+// LANCEMENT
+// --------------------------------------------
 
+chargerInformationsCommunes();
 chargerCoursETFPetrole();
 
 </script>
