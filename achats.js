@@ -34,6 +34,7 @@ const achats = [
  ]
  
 
+
 const metaux = [
 {date: "27/11/2026", type: "ARGENT", loc: "Suisse", tot: 83.39, poids: 62.20, label: "P. Oz. GAV"}, 
 {date: "25/11/2026", type: "ARGENT", loc: "Suisse", tot: 85.53, poids: 62.20, label: "P. Oz. PAM"}, 
