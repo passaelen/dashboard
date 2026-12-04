@@ -88,7 +88,7 @@ const ETF_RETRY_MAX = 30000;
 // Navigation vers une fiche etf
 // --------------------------------------------
 
-function goToEtfPage(element, page) {
+function goToETFPage(element, page) {
   if (!page) return;
 
   window.location.href = "ETF/" + page;
