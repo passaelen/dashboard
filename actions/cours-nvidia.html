@@ -4,12 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
 <title>NVIDIA - Historique du cours</title>
 
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="actions.css">
 
 <style>
+/* --------------------------------------------
+   HISTORIQUE ACTION - STYLES LOCAUX
+-------------------------------------------- */
+
 .course-intro {
     margin-bottom: 16px;
     color: #94a3b8;
@@ -34,9 +39,9 @@
 
 .course-stat small {
     display: block;
+    margin-bottom: 8px;
     color: #94a3b8;
     font-size: 12px;
-    margin-bottom: 8px;
 }
 
 .course-stat strong {
@@ -56,7 +61,7 @@
 
 .course-positive { color: #4ade80 !important; }
 .course-negative { color: #f87171 !important; }
-.course-neutral { color: #38bdf8 !important; }
+.course-neutral  { color: #38bdf8 !important; }
 
 .chart-card {
     padding: 12px;
@@ -84,11 +89,11 @@
 .reference-line {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 12px;
     color: #94a3b8;
     font-size: 13px;
-    flex-wrap: wrap;
 }
 
 .reference-line span {
@@ -100,6 +105,14 @@
 
 .reference-line .atl-line {
     background: #38bdf8;
+}
+
+#statut-cours {
+    min-height: 18px;
+}
+
+#informations-communes:empty {
+    display: none;
 }
 
 @media (max-width: 600px) {
@@ -151,7 +164,7 @@
 
     <!-- REPÈRES DE MARCHÉ -->
     <div class="card">
-        <h3>📊📊 Repères de marché</h3>
+        <h3>📊 Repères de marché</h3>
 
         <div class="course-grid">
 
@@ -193,7 +206,8 @@
 
         </div>
 
-        <div class="chart-note" id="statut-cours">
+        <div class="chart-note" id="statut-cours"
+             role="status" aria-live="polite">
             Actualisation des données en cours...
         </div>
     </div>
@@ -280,27 +294,87 @@
 
 </div>
 
-</div>
 
-<!-- GOOGLE SHEETS - COURS ET DISTANCES ATH / ATL -->
+<!-- --------------------------------------------
+     SCRIPTS
+--------------------------------------------- -->
+
+<!-- Chargement de la configuration centrale -->
+<script src="actions.js"></script>
+
 <script>
+"use strict";
 
-const NVIDIA_ACTIONS_JS_URL = "actions.js";
-const NVIDIA_ISIN = "US67066G1040";
+// --------------------------------------------
+// CONFIGURATION
+// --------------------------------------------
 
-let nvidiaATH = null;
-let nvidiaATL = null;
+const ISIN_ACTION = "US67066G1040";
+const CLE_ACTION = "NVDA";
 
-let retryTimerNvidia = null;
-let retryStartNvidia = null;
+const ACTION_COURS_RETRY_INTERVAL = 2000;
+const ACTION_COURS_RETRY_MAX = 30000;
 
-const NVIDIA_RETRY_INTERVAL = 2000;
-const NVIDIA_RETRY_MAX = 30000;
+let actionCoursATH = null;
+let actionCoursATL = null;
+let actionCoursCSVUrl = null;
+
+let retryTimerActionCours = null;
+let retryStartActionCours = null;
 
 
-/* LECTURE CSV */
+// --------------------------------------------
+// OUTILS DOM
+// --------------------------------------------
 
-function parseCSVNvidia(text) {
+function obtenirElementAction(id) {
+    const element = document.getElementById(id);
+
+    if (!element) {
+        console.error("Élément HTML introuvable :", id);
+    }
+
+    return element;
+}
+
+
+// --------------------------------------------
+// CHARGEMENT DES INFORMATIONS COMMUNES
+// --------------------------------------------
+
+async function chargerInformationsCommunes() {
+    const conteneur = obtenirElementAction(
+        "informations-communes"
+    );
+
+    if (!conteneur) return;
+
+    try {
+        const response = await fetch(
+            "commun/informations.html?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP " + response.status);
+        }
+
+        conteneur.innerHTML = await response.text();
+
+    } catch (error) {
+        console.error(
+            "Erreur lors du chargement des informations communes :",
+            error
+        );
+    }
+}
+
+
+// --------------------------------------------
+// LECTURE CSV
+// --------------------------------------------
+
+function parseCSVActionCours(text) {
     const rows = [];
     let row = [];
     let field = "";
@@ -320,7 +394,10 @@ function parseCSVNvidia(text) {
         } else if (char === "," && !insideQuotes) {
             row.push(field.trim());
             field = "";
-        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+        } else if (
+            (char === "\n" || char === "\r") &&
+            !insideQuotes
+        ) {
             if (char === "\r" && next === "\n") i++;
 
             row.push(field.trim());
@@ -348,9 +425,12 @@ function parseCSVNvidia(text) {
 }
 
 
-/* CONVERSION DES NOMBRES */
+// --------------------------------------------
+// CONVERSION DES NOMBRES
+// Format Google Sheets / belge
+// --------------------------------------------
 
-function nombreNvidia(value) {
+function nombreActionCours(value) {
     if (value == null || value === "") return null;
 
     const cleaned = String(value)
@@ -368,9 +448,11 @@ function nombreNvidia(value) {
 }
 
 
-/* FORMATAGE */
+// --------------------------------------------
+// FORMATAGE
+// --------------------------------------------
 
-function formatNombreNvidia(value, decimals = 2) {
+function formatNombreActionCours(value, decimals = 2) {
     if (value == null) return "—";
 
     return new Intl.NumberFormat("fr-BE", {
@@ -379,160 +461,178 @@ function formatNombreNvidia(value, decimals = 2) {
     }).format(value);
 }
 
-function formatEuroNvidia(value) {
+function formatEuroActionCours(value) {
     if (value == null) return "—";
 
-    return formatNombreNvidia(value, 2) + " €";
+    return formatNombreActionCours(value, 2) + " €";
 }
 
-function formatPourcentageNvidia(value) {
+function formatPourcentageActionCours(value) {
     if (value == null) return "—";
 
     return (value > 0 ? "+" : "") +
-        formatNombreNvidia(value, 2) + " %";
+        formatNombreActionCours(value, 2) + " %";
 }
 
 
-/* RÉCUPÉRATION DE LA CONFIGURATION DEPUIS ACTIONS.JS */
+// --------------------------------------------
+// RÉCUPÉRATION ATH / ATL / CSV
+// DIRECTEMENT DEPUIS ACTIONS.JS
+// --------------------------------------------
 
-async function chargerReferencesNvidia() {
+function chargerReferencesActionCours() {
 
-    const response = await fetch(
-        NVIDIA_ACTIONS_JS_URL + "?t=" + Date.now(),
-        { cache: "no-store" }
-    );
-
-    if (!response.ok) {
-        throw new Error("Impossible de lire actions.js.");
+    if (typeof ACTIONS_CSV_URL === "undefined") {
+        throw new Error("ACTIONS_CSV_URL introuvable dans actions.js.");
     }
 
-    const javascript = await response.text();
-
-
-    // Récupération de l'URL CSV centrale
-    const csvMatch = javascript.match(
-        /const\s+ACTIONS_CSV_URL\s*=\s*["']([^"']+)["']/
-    );
-
-    if (!csvMatch) {
-        throw new Error(
-            "ACTIONS_CSV_URL introuvable dans actions.js."
-        );
+    if (typeof ACTIONS_ATH === "undefined") {
+        throw new Error("ACTIONS_ATH introuvable dans actions.js.");
     }
 
-    const csvUrl = csvMatch[1];
-
-
-    // Extraction des références ATH et ATL
-    function extraireValeur(nomConstante) {
-
-        const bloc = javascript.match(
-            new RegExp(
-                "const\\s+" + nomConstante +
-                "\\s*=\\s*\\{([\\s\\S]*?)\\};"
-            )
-        );
-
-        if (!bloc) {
-            throw new Error(
-                "Bloc " + nomConstante + " introuvable."
-            );
-        }
-
-        const valeur = bloc[1].match(
-            /(?:^|,)\s*NVDA\s*:\s*([0-9]+(?:\.[0-9]+)?)/
-        );
-
-        if (!valeur) {
-            throw new Error(
-                "Référence NVDA absente de " + nomConstante
-            );
-        }
-
-        const nombre = Number(valeur[1]);
-
-        if (!Number.isFinite(nombre) || nombre <= 0) {
-            throw new Error(
-                "Valeur invalide dans " + nomConstante
-            );
-        }
-
-        return nombre;
+    if (typeof ACTIONS_ATL === "undefined") {
+        throw new Error("ACTIONS_ATL introuvable dans actions.js.");
     }
 
-    nvidiaATH = extraireValeur("ACTIONS_ATH");
-    nvidiaATL = extraireValeur("ACTIONS_ATL");
+    actionCoursCSVUrl = ACTIONS_CSV_URL;
+    actionCoursATH = ACTIONS_ATH[CLE_ACTION];
+    actionCoursATL = ACTIONS_ATL[CLE_ACTION];
 
+    if (!actionCoursCSVUrl) {
+        throw new Error("URL CSV non renseignée dans actions.js.");
+    }
 
-    // Affichage ATH
+    if (
+        !Number.isFinite(actionCoursATH) ||
+        actionCoursATH <= 0
+    ) {
+        throw new Error("ATH NVIDIA invalide dans actions.js.");
+    }
+
+    if (
+        !Number.isFinite(actionCoursATL) ||
+        actionCoursATL <= 0
+    ) {
+        throw new Error("ATL NVIDIA invalide dans actions.js.");
+    }
+
+    // Affichage ATH.
     const athFormate =
-        formatNombreNvidia(nvidiaATH, 2) + " USD";
+        formatNombreActionCours(actionCoursATH, 2) + " USD";
 
-    document.getElementById("ath-reference").textContent =
-        athFormate;
+    const elementATH = obtenirElementAction("ath-reference");
+    const elementATHGraphique =
+        obtenirElementAction("ath-reference-graphique");
 
-    document.getElementById("ath-reference-graphique").textContent =
-        athFormate;
+    if (elementATH) {
+        elementATH.textContent = athFormate;
+    }
 
+    if (elementATHGraphique) {
+        elementATHGraphique.textContent = athFormate;
+    }
 
-    // Affichage ATL
+    // Affichage ATL.
     const atlFormate =
-        formatNombreNvidia(nvidiaATL, 2) + " USD";
+        formatNombreActionCours(actionCoursATL, 2) + " USD";
 
-    document.getElementById("atl-reference").textContent =
-        atlFormate;
+    const elementATL = obtenirElementAction("atl-reference");
+    const elementATLGraphique =
+        obtenirElementAction("atl-reference-graphique");
 
-    document.getElementById("atl-reference-graphique").textContent =
-        atlFormate;
+    if (elementATL) {
+        elementATL.textContent = atlFormate;
+    }
+
+    if (elementATLGraphique) {
+        elementATLGraphique.textContent = atlFormate;
+    }
 
     return {
-        ath: nvidiaATH,
-        atl: nvidiaATL,
-        csvUrl: csvUrl
+        ath: actionCoursATH,
+        atl: actionCoursATL,
+        csvUrl: actionCoursCSVUrl
     };
 }
 
 
-/* CHARGEMENT NVIDIA */
+// --------------------------------------------
+// GESTION DES COULEURS
+// --------------------------------------------
+
+function appliquerCouleurActionCours(element, valeur) {
+    if (!element) return;
+
+    element.classList.remove(
+        "course-positive",
+        "course-negative",
+        "course-neutral"
+    );
+
+    element.classList.add(
+        valeur > 0
+            ? "course-positive"
+            : valeur < 0
+                ? "course-negative"
+                : "course-neutral"
+    );
+}
+
+
+// --------------------------------------------
+// CHARGEMENT NVIDIA
+// --------------------------------------------
 
 async function chargerCoursNvidia() {
 
     const elementCours =
-        document.getElementById("cours-actuel");
+        obtenirElementAction("cours-actuel");
 
     const elementDistanceATH =
-        document.getElementById("distance-ath");
+        obtenirElementAction("distance-ath");
 
     const elementDistanceATL =
-        document.getElementById("distance-atl");
+        obtenirElementAction("distance-atl");
 
     const elementStatut =
-        document.getElementById("statut-cours");
+        obtenirElementAction("statut-cours");
 
-    if (!elementCours || !elementDistanceATH ||
-        !elementDistanceATL || !elementStatut) {
-        console.error("Élément d'affichage NVIDIA introuvable.");
+    if (
+        !elementCours ||
+        !elementDistanceATH ||
+        !elementDistanceATL ||
+        !elementStatut
+    ) {
         return;
     }
 
-    if (retryTimerNvidia) {
-        clearTimeout(retryTimerNvidia);
-        retryTimerNvidia = null;
+    if (retryTimerActionCours) {
+        clearTimeout(retryTimerActionCours);
+        retryTimerActionCours = null;
     }
 
-    if (retryStartNvidia === null) {
-        retryStartNvidia = Date.now();
+    if (retryStartActionCours === null) {
+        retryStartActionCours = Date.now();
     }
 
     try {
 
-        // Récupération de l'URL CSV et des références depuis actions.js.
-        const references = await chargerReferencesNvidia();
+        // Configuration déjà chargée depuis actions.js.
+        const references = {
+            ath: actionCoursATH,
+            atl: actionCoursATL,
+            csvUrl: actionCoursCSVUrl
+        };
 
+        // Récupération du CSV Google Sheets.
+        const separator = references.csvUrl.includes("?")
+            ? "&"
+            : "?";
 
-        // Récupération du cours depuis l'URL centrale.
         const response = await fetch(
-            references.csvUrl + "&t=" + Date.now(),
+            references.csvUrl +
+            separator +
+            "t=" + Date.now(),
             { cache: "no-store" }
         );
 
@@ -541,7 +641,7 @@ async function chargerCoursNvidia() {
         }
 
         const csvText = await response.text();
-        const rows = parseCSVNvidia(csvText);
+        const rows = parseCSVActionCours(csvText);
 
         if (!rows.length) {
             throw new Error(
@@ -549,9 +649,12 @@ async function chargerCoursNvidia() {
             );
         }
 
+        // Recherche de NVIDIA par ISIN.
         const row = rows.find(
             ligne =>
-                String(ligne[1] || "").trim().toUpperCase() === NVIDIA_ISIN
+                String(ligne[1] || "")
+                    .trim()
+                    .toUpperCase() === ISIN_ACTION
         );
 
         if (!row) {
@@ -560,79 +663,57 @@ async function chargerCoursNvidia() {
             );
         }
 
+        // Cours local USD et cours converti EUR.
+        const spotLocal = nombreActionCours(row[3]);
+        const spotEuro = nombreActionCours(row[4]);
 
-        // Cours local en USD et cours converti en EUR.
-        const spotLocal = nombreNvidia(row[3]);
-        const spotEuro = nombreNvidia(row[4]);
-
-        if (spotLocal == null || spotEuro == null ||
-            spotLocal <= 0 || spotEuro <= 0) {
+        if (
+            spotLocal == null ||
+            spotEuro == null ||
+            spotLocal <= 0 ||
+            spotEuro <= 0
+        ) {
             throw new Error(
                 "Cours NVIDIA momentanément indisponible."
             );
         }
 
-
-        // Distances calculées en USD.
+        // Calcul des distances ATH / ATL en USD.
         const distanceATH =
             ((spotLocal / references.ath) - 1) * 100;
 
         const distanceATL =
             ((spotLocal / references.atl) - 1) * 100;
 
-
-        // Cours affiché en euros.
+        // Affichage du cours en EUR.
         elementCours.textContent =
-            formatEuroNvidia(spotEuro);
+            formatEuroActionCours(spotEuro);
 
-
-        // Distances affichées.
+        // Affichage des distances.
         elementDistanceATH.textContent =
-            formatPourcentageNvidia(distanceATH);
+            formatPourcentageActionCours(distanceATH);
 
         elementDistanceATL.textContent =
-            formatPourcentageNvidia(distanceATL);
+            formatPourcentageActionCours(distanceATL);
 
-
-        // Couleur distance ATH.
-        elementDistanceATH.classList.remove(
-            "course-positive",
-            "course-negative",
-            "course-neutral"
+        // Application des couleurs.
+        appliquerCouleurActionCours(
+            elementDistanceATH,
+            distanceATH
         );
 
-        elementDistanceATH.classList.add(
-            distanceATH > 0
-                ? "course-positive"
-                : distanceATH < 0
-                    ? "course-negative"
-                    : "course-neutral"
+        appliquerCouleurActionCours(
+            elementDistanceATL,
+            distanceATL
         );
 
-
-        // Couleur distance ATL.
-        elementDistanceATL.classList.remove(
-            "course-positive",
-            "course-negative",
-            "course-neutral"
-        );
-
-        elementDistanceATL.classList.add(
-            distanceATL > 0
-                ? "course-positive"
-                : distanceATL < 0
-                    ? "course-negative"
-                    : "course-neutral"
-        );
-
-
-        // Confirmation du chargement.
+        // Statut de mise à jour.
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
-            "Références ATH / ATL et URL CSV récupérées depuis actions.js · " +
+            "Références ATH / ATL récupérées depuis actions.js · " +
             "Distances calculées en USD.";
 
-        retryStartNvidia = null;
+        retryStartActionCours = null;
 
     } catch (error) {
 
@@ -641,11 +722,14 @@ async function chargerCoursNvidia() {
         elementStatut.textContent =
             "Chargement des données en attente...";
 
-        if (Date.now() - retryStartNvidia < NVIDIA_RETRY_MAX) {
+        if (
+            Date.now() - retryStartActionCours <
+            ACTION_COURS_RETRY_MAX
+        ) {
 
-            retryTimerNvidia = setTimeout(
+            retryTimerActionCours = setTimeout(
                 chargerCoursNvidia,
-                NVIDIA_RETRY_INTERVAL
+                ACTION_COURS_RETRY_INTERVAL
             );
 
         } else {
@@ -659,32 +743,30 @@ async function chargerCoursNvidia() {
                 "Vérifie actions.js et Google Sheets. " +
                 "Le graphique TradingView reste accessible.";
 
-            retryStartNvidia = null;
+            retryStartActionCours = null;
         }
     }
 }
 
 
-/* LANCEMENT */
+// --------------------------------------------
+// LANCEMENT
+// --------------------------------------------
 
-chargerCoursNvidia();
+// Chargement des références avant le chargement du cours.
+try {
+    chargerReferencesActionCours();
+    chargerCoursNvidia();
+} catch (error) {
+    console.error(
+        "Erreur de configuration NVIDIA :",
+        error
+    );
+}
 
-</script>
+// Chargement indépendant des informations communes.
+chargerInformationsCommunes();
 
-
-<!-- INFORMATIONS COMMUNES -->
-<script>
-fetch("commun/informations.html")
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Erreur de chargement des informations");
-        }
-        return response.text();
-    })
-    .then(html => {
-        document.getElementById("informations-communes").innerHTML = html;
-    })
-    .catch(error => console.error(error));
 </script>
 
 </body>
