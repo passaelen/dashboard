@@ -7,7 +7,12 @@
 const ACTIONS_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?gid=854397203&single=true&output=csv";
 
-// ATH exprimés dans la devise du cours local sur Boléro 1 an
+
+// ============================================
+// RÉFÉRENCES ATH
+// Devise locale du cours sur Boléro
+// ============================================
+
 const ACTIONS_ATH = {
   TTE: 85.94,
   BAE: 2360.00,
@@ -15,10 +20,15 @@ const ACTIONS_ATH = {
   ASML: 1741.00,
   MA: 681.99,
   GRSL: 0.75,
-  NVDA : 243.37
+  NVDA: 243.37
 };
 
-// ATL exprimés dans la devise du cours local sur Boléro 1 an
+
+// ============================================
+// RÉFÉRENCES ATL
+// Devise locale du cours sur Boléro
+// ============================================
+
 const ACTIONS_ATL = {
   TTE: 53.29,
   BAE: 1622.00,
@@ -26,12 +36,15 @@ const ACTIONS_ATL = {
   ASML: 866.40,
   MA: 464.52,
   GRSL: 0.162,
-  NVDA : 124.50
+  NVDA: 124.50
 };
 
 
+// ============================================
+// DEVISES LOCALES
+// Utilisées dans les info-bulles
+// ============================================
 
-// Devises locales à afficher dans les info-bulles
 const ACTIONS_DEVISES = {
   BAE: { devise: "GBp", decimales: 2 },
   RO: { devise: "CHF", decimales: 2 },
@@ -40,7 +53,11 @@ const ACTIONS_DEVISES = {
   NVDA: { devise: "USD", decimales: 2 }
 };
 
-// Référentiel des 7 actions
+
+// ============================================
+// RÉFÉRENTIEL DES 7 ACTIONS
+// ============================================
+
 const ACTIONS_CONFIG = [
   { isin: "US67066G1040", ticker: "NVDA", name: "Nvidia Corp." },
   { isin: "NL0010273215", ticker: "ASML", name: "ASML" },
@@ -49,11 +66,13 @@ const ACTIONS_CONFIG = [
   { isin: "CH0012032113", ticker: "RO", name: "Roche" },
   { isin: "US57636Q1040", ticker: "MA", name: "Mastercard" },
   { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
-  
-  
 ];
 
-// Pages descriptives des actions
+
+// ============================================
+// PAGES DESCRIPTIVES
+// ============================================
+
 const ACTIONS_PAGES = {
   TTE: "totalenergies.html",
   BAE: "bae.html",
@@ -64,7 +83,11 @@ const ACTIONS_PAGES = {
   NVDA: "nvidia.html"
 };
 
-// Pages graphiques des actions
+
+// ============================================
+// PAGES GRAPHIQUES
+// ============================================
+
 const ACTIONS_GRAPHIQUES = {
   TTE: "cours-totalenergies.html",
   BAE: "cours-bae.html",
@@ -75,7 +98,11 @@ const ACTIONS_GRAPHIQUES = {
   NVDA: "cours-nvidia.html"
 };
 
-// Gestion de l'attente des 7 actions
+
+// ============================================
+// GESTION DES TENTATIVES DE CHARGEMENT
+// ============================================
+
 let actionsRetryTimer = null;
 let actionsRetryStart = null;
 
@@ -83,9 +110,9 @@ const ACTIONS_RETRY_INTERVAL = 2000;
 const ACTIONS_RETRY_MAX = 30000;
 
 
-// --------------------------------------------
-// Navigation vers une fiche action
-// --------------------------------------------
+// ============================================
+// NAVIGATION VERS UNE FICHE ACTION
+// ============================================
 
 function goToActionPage(element, page) {
   if (!page) return;
@@ -94,10 +121,11 @@ function goToActionPage(element, page) {
 }
 
 
-// --------------------------------------------
-// Lecture CSV : séparateur virgule
+// ============================================
+// LECTURE CSV
+// Séparateur virgule
 // Gestion des champs entre guillemets
-// --------------------------------------------
+// ============================================
 
 function parseCSVActions(text) {
   const rows = [];
@@ -115,11 +143,14 @@ function parseCSVActions(text) {
     if (char === '"' && insideQuotes && next === '"') {
       field += '"';
       i++;
+
     } else if (char === '"') {
       insideQuotes = !insideQuotes;
+
     } else if (char === "," && !insideQuotes) {
       row.push(field.trim());
       field = "";
+
     } else if (
       (char === "\n" || char === "\r") &&
       !insideQuotes
@@ -134,6 +165,7 @@ function parseCSVActions(text) {
 
       row = [];
       field = "";
+
     } else {
       field += char;
     }
@@ -151,9 +183,10 @@ function parseCSVActions(text) {
 }
 
 
-// --------------------------------------------
-// Conversion des nombres au format belge
-// --------------------------------------------
+// ============================================
+// CONVERSION DES NOMBRES
+// Format belge
+// ============================================
 
 function nombreAction(value) {
   if (value == null || value === "") return null;
@@ -172,6 +205,11 @@ function nombreAction(value) {
   return Number.isFinite(number) ? number : null;
 }
 
+
+// ============================================
+// FORMATAGE DES NOMBRES
+// ============================================
+
 function formatNombre(value, decimals = 2) {
   if (value == null) return "—";
 
@@ -181,11 +219,13 @@ function formatNombre(value, decimals = 2) {
   }).format(value);
 }
 
+
 function formatEuro(value) {
   if (value == null) return "—";
 
   return formatNombre(value, 2) + " €";
 }
+
 
 function formatPourcentage(value) {
   if (value == null) return "—";
@@ -194,9 +234,10 @@ function formatPourcentage(value) {
 }
 
 
-// --------------------------------------------
-// Info-bulle : cours dans la devise locale
-// --------------------------------------------
+// ============================================
+// INFO-BULLE
+// Cours dans la devise locale
+// ============================================
 
 function obtenirInfoSpot(ticker, spotLocal) {
   const config = ACTIONS_DEVISES[ticker];
@@ -208,9 +249,9 @@ function obtenirInfoSpot(ticker, spotLocal) {
 }
 
 
-// --------------------------------------------
-// Calcul de la distance à l'ATH
-// --------------------------------------------
+// ============================================
+// CALCUL DE LA DISTANCE À L'ATH
+// ============================================
 
 function calculDistanceATH(spot, ath) {
   if (spot == null || ath == null || ath <= 0) return null;
@@ -219,19 +260,23 @@ function calculDistanceATH(spot, ath) {
 }
 
 
-// --------------------------------------------
-// Affichage et actualisation du tableau
-// --------------------------------------------
+// ============================================
+// CHARGEMENT DU TABLEAU DES ACTIONS
+// ============================================
 
 async function chargerActions() {
+
+  // Sécurité : cette fonction ne concerne
+  // que la page qui contient le tableau des actions.
+
   const tbody = document.getElementById("actions-body");
-  const totalElement = document.getElementById("actions-total");
-  const updateElement = document.getElementById("actions-update");
 
   if (!tbody) {
-    console.error("Élément actions-body introuvable.");
     return;
   }
+
+  const totalElement = document.getElementById("actions-total");
+  const updateElement = document.getElementById("actions-update");
 
   if (actionsRetryTimer) {
     clearTimeout(actionsRetryTimer);
@@ -245,8 +290,12 @@ async function chargerActions() {
   let attenteActions = false;
 
   try {
+
+    // Récupération du CSV
+    const separator = ACTIONS_CSV_URL.includes("?") ? "&" : "?";
+
     const response = await fetch(
-      ACTIONS_CSV_URL + "&t=" + Date.now(),
+      ACTIONS_CSV_URL + separator + "t=" + Date.now(),
       { cache: "no-store" }
     );
 
@@ -257,7 +306,11 @@ async function chargerActions() {
     const csvText = await response.text();
     const rows = parseCSVActions(csvText);
 
-    // Recherche des lignes par ISIN
+
+    // ========================================
+    // RECHERCHE DES LIGNES PAR ISIN
+    // ========================================
+
     const lignes = new Map();
 
     rows.forEach(row => {
@@ -268,10 +321,16 @@ async function chargerActions() {
       }
     });
 
+
+    // ========================================
+    // CONSTRUCTION DU TABLEAU
+    // ========================================
+
     let totalPortefeuille = 0;
     let html = "";
 
     ACTIONS_CONFIG.forEach(action => {
+
       const row = lignes.get(action.isin);
 
       // Lecture des données disponibles
@@ -282,7 +341,11 @@ async function chargerActions() {
       const valeur = row ? nombreAction(row[7]) : null;
       const performance = row ? nombreAction(row[8]) : null;
 
-      // Lien vers la fiche descriptive
+
+      // ======================================
+      // LIEN VERS LA FICHE DESCRIPTIVE
+      // ======================================
+
       const page = ACTIONS_PAGES[action.ticker];
 
       const celluleTicker = `
@@ -291,15 +354,23 @@ async function chargerActions() {
           onclick="goToActionPage(this, '${page}')"
           tabindex="0"
           role="link"
-          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToActionPage(this, '${page}'); }"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            goToActionPage(this, '${page}');
+          }"
           title="Voir la fiche ${action.ticker}"
         >
           ${action.name}
         </td>
       `;
 
-      // Vérification individuelle de chaque action
+
+      // ======================================
+      // VÉRIFICATION DES DONNÉES
+      // ======================================
+
       if (!row || spotLocal == null || spotEuro == null) {
+
         attenteActions = true;
 
         totalPortefeuille += valeur ?? 0;
@@ -320,12 +391,30 @@ async function chargerActions() {
         return;
       }
 
-      // Valorisation du portefeuille
+
+      // ======================================
+      // VALORISATION DU PORTEFEUILLE
+      // ======================================
+
       totalPortefeuille += valeur ?? 0;
 
-      // Calcul de la distance ATH avec le cours local
+
+      // ======================================
+      // CALCUL DE LA DISTANCE ATH
+      // Cours local / ATH dans la devise locale
+      // ======================================
+
       const ath = ACTIONS_ATH[action.ticker];
-      const distanceATH = calculDistanceATH(spotLocal, ath);
+
+      const distanceATH = calculDistanceATH(
+        spotLocal,
+        ath
+      );
+
+
+      // ======================================
+      // COULEURS DES PERFORMANCES
+      // ======================================
 
       const classeBenefice =
         benefice > 0 ? "positive" :
@@ -339,7 +428,11 @@ async function chargerActions() {
         distanceATH > 0 ? "positive" :
         distanceATH < 0 ? "negative" : "";
 
-      // Lien vers le graphique TradingView
+
+      // ======================================
+      // LIEN VERS LE GRAPHIQUE
+      // ======================================
+
       const pageGraphique = ACTIONS_GRAPHIQUES[action.ticker];
 
       const celluleATH = `
@@ -348,18 +441,34 @@ async function chargerActions() {
           onclick="goToActionPage(this, '${pageGraphique}')"
           tabindex="0"
           role="link"
-          onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToActionPage(this, '${pageGraphique}'); }"
+          onkeydown="if(event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            goToActionPage(this, '${pageGraphique}');
+          }"
           title="Voir le graphique ${action.ticker}"
         >${formatPourcentage(distanceATH)}</td>
       `;
 
-      // GRSL : trois décimales en euros
+
+      // ======================================
+      // AFFICHAGE DU COURS EN EUROS
+      // GRSL : trois décimales
+      // Autres actions : deux décimales
+      // ======================================
+
       const affichageSpot = action.ticker === "GRSL"
         ? formatNombre(spotEuro, 3) + " €"
         : formatEuro(spotEuro);
 
-      // Info-bulle pour les devises étrangères
-      const infoSpot = obtenirInfoSpot(action.ticker, spotLocal);
+
+      // ======================================
+      // INFO-BULLE : COURS LOCAL
+      // ======================================
+
+      const infoSpot = obtenirInfoSpot(
+        action.ticker,
+        spotLocal
+      );
 
       const attributInfoSpot = infoSpot
         ? `class="spot-tooltip"
@@ -367,6 +476,11 @@ async function chargerActions() {
            data-tooltip="${infoSpot}"
            aria-label="Cours dans la devise locale : ${infoSpot}"`
         : "";
+
+
+      // ======================================
+      // CONSTRUCTION DE LA LIGNE
+      // ======================================
 
       html += `
         <tr>
@@ -378,16 +492,25 @@ async function chargerActions() {
           ${celluleATH}
         </tr>
       `;
+
     });
 
-    // Affichage du tableau
+
+    // ========================================
+    // AFFICHAGE DU TABLEAU
+    // ========================================
+
     tbody.innerHTML = html;
 
     if (totalElement) {
       totalElement.textContent = formatEuro(totalPortefeuille);
     }
 
-    // Recherche de la date de mise à jour
+
+    // ========================================
+    // DATE DE MISE À JOUR
+    // ========================================
+
     const dateRow = rows.find(row =>
       row[0] && row[0].includes("Dernière mise à jour")
     );
@@ -398,35 +521,51 @@ async function chargerActions() {
         : "Date non disponible";
     }
 
-    // Nouvelle tentative si une ou plusieurs actions attendent
+
+    // ========================================
+    // GESTION DES DONNÉES EN ATTENTE
+    // ========================================
+
     if (attenteActions) {
+
       if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
+
         actionsRetryTimer = setTimeout(
           chargerActions,
           ACTIONS_RETRY_INTERVAL
         );
+
       } else {
+
         console.warn(
           "Certaines actions sont toujours indisponibles après 30 secondes."
         );
 
         actionsRetryStart = null;
       }
+
     } else {
+
+      // Les sept actions sont disponibles
       actionsRetryStart = null;
     }
 
   } catch (error) {
+
     console.error("Chargement des actions impossible :", error);
 
     if (Date.now() - actionsRetryStart < ACTIONS_RETRY_MAX) {
+
       actionsRetryTimer = setTimeout(
         chargerActions,
         ACTIONS_RETRY_INTERVAL
       );
+
     } else {
+
       if (updateElement) {
-        updateElement.textContent = "Erreur de chargement des données";
+        updateElement.textContent =
+          "Erreur de chargement des données";
       }
 
       actionsRetryStart = null;
@@ -435,8 +574,39 @@ async function chargerActions() {
 }
 
 
-// --------------------------------------------
-// Lancement
-// --------------------------------------------
+// ============================================
+// INITIALISATION SÉCURISÉE
+// ============================================
 
-document.addEventListener("DOMContentLoaded", chargerActions);
+function initialiserActions() {
+
+  // Le tableau n'existe pas sur les fiches graphiques.
+  // Dans ce cas, actions.js fournit uniquement
+  // ses constantes et ses fonctions communes.
+
+  if (!document.getElementById("actions-body")) {
+    return;
+  }
+
+  chargerActions();
+}
+
+
+// ============================================
+// LANCEMENT
+// Compatible avec les différents moments
+// de chargement du document
+// ============================================
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialiserActions
+  );
+
+} else {
+
+  initialiserActions();
+
+}
