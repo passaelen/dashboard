@@ -753,5 +753,20 @@ chargerCoursETFMondeSPYY();
 
 </script>
 
+
+<script>
+fetch("commun/informations.html")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erreur de chargement des informations");
+        }
+        return response.text();
+    })
+    .then(html => {
+        document.getElementById("informations-communes").innerHTML = html;
+    })
+    .catch(error => console.error(error));
+</script>
+
 </body>
 </html>
