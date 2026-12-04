@@ -116,7 +116,7 @@
     <!-- HEADER -->
     <div class="header">
         <div class="header-left">
-            <h2>🌍 ETF Monde ACWE </h2>
+            <h2>🌍 ETF Monde ACWE 🌍</h2>
             <small>Actions mondiales · State Street SPDR</small>
         </div>
 
@@ -313,9 +313,7 @@
 // CONFIGURATION
 // --------------------------------------------
 
-const ETF_COURS_CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
-
+// Fichier central contenant URL CSV, ATH et ATL
 const ETF_JS_URL = "etf.js";
 
 const ISIN_ETF = "IE00B44Z5B48";
@@ -323,6 +321,7 @@ const CLE_ETF = "monde_ACWE";
 
 let etfCoursATH = null;
 let etfCoursATL = null;
+let etfCoursCSVUrl = null;
 
 let retryTimerETFCours = null;
 let retryStartETFCours = null;
@@ -440,7 +439,7 @@ function formatPourcentageETFCours(value) {
 
 
 // --------------------------------------------
-// RÉCUPÉRATION ATH / ATL DEPUIS ETF.JS
+// RÉCUPÉRATION CSV / ATH / ATL DEPUIS ETF.JS
 // --------------------------------------------
 
 async function chargerReferencesETFCours() {
@@ -455,6 +454,28 @@ async function chargerReferencesETFCours() {
     }
 
     const javascript = await response.text();
+
+
+    // ----------------------------------------
+    // EXTRACTION DE L'URL CSV
+    // ----------------------------------------
+
+    const csvMatch = javascript.match(
+        /const\s+ETF_COURS_CSV_URL\s*=\s*["']([^"']+)["']/
+    );
+
+    if (!csvMatch) {
+        throw new Error(
+            "ETF_COURS_CSV_URL introuvable dans etf.js."
+        );
+    }
+
+    etfCoursCSVUrl = csvMatch[1];
+
+
+    // ----------------------------------------
+    // EXTRACTION ATH / ATL
+    // ----------------------------------------
 
     function extraireValeur(nomConstante) {
 
@@ -499,7 +520,11 @@ async function chargerReferencesETFCours() {
     etfCoursATH = extraireValeur("ETF_ATH");
     etfCoursATL = extraireValeur("ETF_ATL");
 
-    // Affichage ATH
+
+    // ----------------------------------------
+    // AFFICHAGE ATH
+    // ----------------------------------------
+
     const athFormate = formatEuroETFCours(etfCoursATH);
 
     document.getElementById("ath-reference").textContent =
@@ -508,7 +533,11 @@ async function chargerReferencesETFCours() {
     document.getElementById("ath-reference-graphique").textContent =
         athFormate;
 
-    // Affichage ATL
+
+    // ----------------------------------------
+    // AFFICHAGE ATL
+    // ----------------------------------------
+
     const atlFormate = formatEuroETFCours(etfCoursATL);
 
     document.getElementById("atl-reference").textContent =
@@ -517,9 +546,11 @@ async function chargerReferencesETFCours() {
     document.getElementById("atl-reference-graphique").textContent =
         atlFormate;
 
+
     return {
         ath: etfCoursATH,
-        atl: etfCoursATL
+        atl: etfCoursATL,
+        csvUrl: etfCoursCSVUrl
     };
 }
 
@@ -563,12 +594,16 @@ async function chargerCoursETFMondeSPYY() {
 
     try {
 
-        // Récupération des références ATH et ATL
+        // Récupération CSV, ATH et ATL depuis ETF/etf.js
         const references = await chargerReferencesETFCours();
 
-        // Récupération du CSV Google Sheets
+
+        // ------------------------------------
+        // RÉCUPÉRATION DU CSV GOOGLE SHEETS
+        // ------------------------------------
+
         const response = await fetch(
-            ETF_COURS_CSV_URL + "&t=" + Date.now(),
+            references.csvUrl + "&t=" + Date.now(),
             { cache: "no-store" }
         );
 
@@ -587,8 +622,12 @@ async function chargerCoursETFMondeSPYY() {
             );
         }
 
-        // Recherche par ISIN
+
+        // ------------------------------------
+        // RECHERCHE PAR ISIN
         // Colonne C = index 2
+        // ------------------------------------
+
         const row = rows.find(
             ligne =>
                 String(ligne[2] || "")
@@ -602,7 +641,12 @@ async function chargerCoursETFMondeSPYY() {
             );
         }
 
-        // Colonne E = index 4 = Spot
+
+        // ------------------------------------
+        // LECTURE DU SPOT
+        // Colonne E = index 4
+        // ------------------------------------
+
         const spotEuro = nombreETFCours(row[4]);
 
         if (spotEuro == null || spotEuro <= 0) {
@@ -611,25 +655,41 @@ async function chargerCoursETFMondeSPYY() {
             );
         }
 
-        // Distances calculées en EUR
+
+        // ------------------------------------
+        // CALCUL DES DISTANCES ATH / ATL
+        // ------------------------------------
+
         const distanceATH =
             ((spotEuro / references.ath) - 1) * 100;
 
         const distanceATL =
             ((spotEuro / references.atl) - 1) * 100;
 
-        // Cours actuel
+
+        // ------------------------------------
+        // AFFICHAGE DU COURS
+        // ------------------------------------
+
         elementCours.textContent =
             formatEuroETFCours(spotEuro);
 
-        // Distances ATH / ATL
+
+        // ------------------------------------
+        // AFFICHAGE DISTANCE ATH / ATL
+        // ------------------------------------
+
         elementDistanceATH.textContent =
             formatPourcentageETFCours(distanceATH);
 
         elementDistanceATL.textContent =
             formatPourcentageETFCours(distanceATL);
 
-        // Couleur distance ATH
+
+        // ------------------------------------
+        // COULEUR DISTANCE ATH
+        // ------------------------------------
+
         elementDistanceATH.classList.remove(
             "course-positive",
             "course-negative",
@@ -644,7 +704,11 @@ async function chargerCoursETFMondeSPYY() {
                     : "course-neutral"
         );
 
-        // Couleur distance ATL
+
+        // ------------------------------------
+        // COULEUR DISTANCE ATL
+        // ------------------------------------
+
         elementDistanceATL.classList.remove(
             "course-positive",
             "course-negative",
@@ -659,7 +723,11 @@ async function chargerCoursETFMondeSPYY() {
                     : "course-neutral"
         );
 
-        // Statut
+
+        // ------------------------------------
+        // STATUT
+        // ------------------------------------
+
         elementStatut.textContent =
             "Cours récupéré depuis Google Sheets · " +
             "Références ATH / ATL récupérées depuis ETF/etf.js · " +
