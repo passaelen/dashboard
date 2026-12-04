@@ -1,3 +1,14 @@
+// ============================================
+// ETF - PORTEFEUILLE
+// Source : Google Sheets / onglet ETF
+// ============================================
+
+const ETF_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQQqy9DRNPqKY59Ka56rNkWGwYfd7XqKiGh6YJxudczufOx7ZOW6SzlTObz4DLG4t6AK9qmBfn6Tl78/pub?output=csv";
+
+
+
+
 
  // ATH exprimés dans la devise du cours local chez Boléro (haut/Bas 1 an)
 const ETF_ATH = {
