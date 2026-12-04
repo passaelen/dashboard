@@ -65,7 +65,7 @@ const ETF_CONFIG = [
 
 // Pages descriptives des ETF
 
-const ACTIONS_PAGES = {
+const ETF_PAGES = {
   ACWE: "etf-monde-spyy.html",
   VWCE: "etf-monde.html",
   WGLD: "etf-or.html",
