@@ -74,3 +74,22 @@ const ETF_PAGES = {
   G2XJ: "etf-juniors.html",
   OLJD: "etf-petrole.html"
 };
+
+
+// Gestion de l'attente des ETF
+let etfRetryTimer = null;
+let etfRetryStart = null;
+
+const ETF_RETRY_INTERVAL = 2000;
+const ETF_RETRY_MAX = 30000;
+
+
+// --------------------------------------------
+// Navigation vers une fiche etf
+// --------------------------------------------
+
+function goToActionPage(element, page) {
+  if (!page) return;
+
+  window.location.href = "ETF/" + page;
+}
