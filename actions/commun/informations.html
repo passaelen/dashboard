@@ -1,28 +1,47 @@
+<!-- INFORMATIONS --><div class="card">
+    <h3>ℹ️ À propos des données</h3><p class="course-intro">
+    <strong>📊 Cours actuel</strong><br>
+    Les cours sont récupérés depuis Google Sheets, dans l’onglet Actions.
+    Chaque société est identifiée à partir de son ISIN afin de garantir
+    la correspondance avec la bonne ligne de données.
+    Le cours est ensuite converti et affiché en euros, quelle que soit
+    la devise de cotation d’origine.
+</p>
 
-<!-- INFORMATIONS -->
-<div class="card">
-    <h3>ℹ️ À propos des données</h3>
+<p class="course-intro">
+    <strong>📐 Références ATH / ATL</strong><br>
+    Les niveaux ATH (plus haut annuel de référence) et ATL (plus bas annuel
+    de référence) sont centralisés dans le fichier <code>actions.js</code>.
+    Ils sont automatiquement récupérés par chaque fiche graphique.
+    Les distances entre le cours actuel et ces références sont calculées
+    dans la devise locale de cotation de chaque société, afin de conserver
+    une comparaison cohérente.
+</p>
 
-    <p class="course-intro">
-        Le cours actuel est récupéré directement depuis le Google Sheets
-        du portefeuille, dans l’onglet Actions. La recherche s’effectue
-        à partir de l’ISIN et le cours est affiché en euros.
-    </p>
+<p class="course-intro">
+    <strong>📈 Graphique historique</strong><br>
+    Les graphiques sont intégrés via TradingView.
+    Ils permettent de consulter l'évolution du cours, les bougies
+    journalières et les données historiques disponibles, notamment
+    les plus hauts et plus bas sur un an.
+    Les outils de navigation et de zoom permettent d'analyser
+    les mouvements du marché.
+</p>
 
-    <p class="course-intro">
-        Les niveaux ATH (plus haut historique sur un an) et ATL (plus bas historique sur un an) sont définis dans le fichier `actions.js` et récupérés automatiquement. 
-        Les écarts entre le cours actuel et ces deux références sont calculés dans la devise de cotation de chaque action.
-    </p>
+<p class="course-intro">
+    <strong>🔄 Actualisation et fiabilité</strong><br>
+    Le chargement des cours est indépendant de celui du graphique.
+    Les données Google Sheets sont récupérées avec une requête sans cache
+    navigateur. En cas d'indisponibilité temporaire, le système effectue
+    automatiquement de nouvelles tentatives de chargement.
+</p>
 
-    <p class="course-intro">
-        Le graphique historique est fourni par TradingView. Il permet de
-        consulter l’évolution du cours ainsi que les données historiques
-        disponibles, notamment les plus hauts et plus bas sur un an.
-    </p>
+<p class="course-intro">
+    <strong>ℹ️ Écart éventuel entre les cotations</strong><br>
+    Le cours affiché dans la fiche et celui visible sur TradingView
+    peuvent présenter un léger décalage. Les différences peuvent provenir
+    des horaires de cotation, de la place boursière, de la devise
+    ou des conditions de diffusion des données de marché.
+</p>
 
-    <p class="course-intro">
-        Les cotations affichées sur le graphique peuvent présenter un léger
-        décalage par rapport au cours actuel, selon le marché de cotation
-        et les conditions de diffusion des données de marché.
-    </p>
 </div>
