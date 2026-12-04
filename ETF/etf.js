@@ -66,11 +66,11 @@ const ETF_CONFIG = [
 // Pages descriptives des ETF
 
 const ACTIONS_PAGES = {
-  ACWE: "totalenergies.html",
-  VWCE: "bae.html",
-  WGLD: "roche.html",
-  WSLV: "asml.html",
-  G2X: "mastercard.html",
-  G2XJ: "grsl.html",
-  OLJD: "nvidia.html"
+  ACWE: "etf-monde-spyy.html",
+  VWCE: "etf-monde.html",
+  WGLD: "etf-or.html",
+  WSLV: "etf-argent.html",
+  G2X: "etf-seniors.html",
+  G2XJ: "etf-juniors.html",
+  OLJD: "etf-petrole.html"
 };
