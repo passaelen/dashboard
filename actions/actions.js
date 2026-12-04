@@ -14,7 +14,8 @@ const ACTIONS_ATH = {
   RO: 424.00,
   ASML: 1741.00,
   MA: 681.99,
-  GRSL: 0.75
+  GRSL: 0.75,
+  NVDA : 243.37
 };
 
 // ATL exprimés dans la devise du cours local sur Boléro 1 an
@@ -24,7 +25,8 @@ const ACTIONS_ATL = {
   RO: 301.20,
   ASML: 866.40,
   MA: 464.52,
-  GRSL: 0.162
+  GRSL: 0.162,
+  NVDA : 124.50
 };
 
 
@@ -34,17 +36,20 @@ const ACTIONS_DEVISES = {
   BAE: { devise: "GBp", decimales: 2 },
   RO: { devise: "CHF", decimales: 2 },
   MA: { devise: "USD", decimales: 2 },
-  GRSL: { devise: "CAD", decimales: 4 }
+  GRSL: { devise: "CAD", decimales: 4 },
+  NVDA: { devise: "USD", decimales: 2 }
 };
 
-// Référentiel des six actions
+// Référentiel des 7 actions
 const ACTIONS_CONFIG = [
   { isin: "FR0000120271", ticker: "TTE", name: "Tot.Energ." },
   { isin: "GB0002634946", ticker: "BAE", name: "BAE Sys." },
   { isin: "CH0012032113", ticker: "RO", name: "Roche" },
   { isin: "NL0010273215", ticker: "ASML", name: "ASML" },
   { isin: "US57636Q1040", ticker: "MA", name: "Mastercard" },
-  { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." }
+  { isin: "CA36258E1025", ticker: "GRSL", name: "GR.Sil.Min." },
+  { isin: "US67066G1040", ticker: "NVDA", name: "NVIDIA CORP" }
+  
 ];
 
 // Pages descriptives des actions
@@ -54,7 +59,8 @@ const ACTIONS_PAGES = {
   RO: "roche.html",
   ASML: "asml.html",
   MA: "mastercard.html",
-  GRSL: "grsl.html"
+  GRSL: "grsl.html",
+  NVDA: "nvidia.html"
 };
 
 // Pages graphiques des actions
@@ -64,10 +70,11 @@ const ACTIONS_GRAPHIQUES = {
   RO: "cours-roche.html",
   ASML: "asml-cours.html",
   MA: "cours-mastercard.html",
-  GRSL: "cours-grsl.html"
+  GRSL: "cours-grsl.html",
+  NVDA: "cours-nvidia.html"
 };
 
-// Gestion de l'attente des six actions
+// Gestion de l'attente des 7 actions
 let actionsRetryTimer = null;
 let actionsRetryStart = null;
 
