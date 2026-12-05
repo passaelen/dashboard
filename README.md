@@ -29,10 +29,11 @@ Dashboard personnel de suivi patrimonial permettant de visualiser :
 
 📊 Actions
 
+- Nvidia
+- ASML
 - TotalEnergies
 - BAE Systems
 - Roche
-- ASML
 - Mastercard
 - GR Silver Mining
 
