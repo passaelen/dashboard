@@ -305,6 +305,7 @@
 <th>Spot</th>
 <th>Gain €</th>
 <th>Perf %</th>
+<th>D.ATH %</th>
 </tr>
 
 <tr>
@@ -313,6 +314,7 @@
 <td id="etf-monde-prix"></td>
 <td id="etf-monde-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-monde_vwra.html')" style="cursor:pointer;" id="etf-monde-perf" title="Voir le graphique"></td>
+    <td id="etf-monde-ath"></td>
 </tr>
 
 <tr>
@@ -321,6 +323,7 @@
 <td id="etf-monde_spyy-prix"></td>
 <td id="etf-monde_spyy-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-monde_spyy.html')" style="cursor:pointer;" id="etf-monde_spyy-perf" title="Voir le graphique"></td>
+    <td id="etf-monde_spyy-ath"></td>
 </tr>
         
 <tr>
@@ -329,6 +332,7 @@
 <td id="etf-seniors-prix"></td>
 <td id="etf-seniors-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-seniors.html')" style="cursor:pointer;"  id="etf-seniors-perf" title="Voir le graphique"></td>
+    <td id="etf-seniors-ath"></td>
 </tr>
 
 <tr>
@@ -337,6 +341,7 @@
 <td id="etf-juniors-prix"></td>
 <td id="etf-juniors-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-juniors.html')" style="cursor:pointer;" id="etf-juniors-perf" title="Voir le graphique"></td>
+    <td id="etf-juniors-ath"></td>
 </tr>
 
 <tr>
@@ -345,6 +350,7 @@
 <td id="etf-or-prix"></td>
 <td id="etf-or-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-or.html')" style="cursor:pointer;" id="etf-or-perf" title="Voir le graphique"></td>
+    <td id="etf-or-ath"></td>
 </tr>
 
 <tr>
@@ -353,6 +359,7 @@
 <td id="etf-argent-prix"></td>
 <td id="etf-argent-benef"></td>
 <td onclick="goToPage(this, 'ETF/etf-cours-argent.html')" style="cursor:pointer;" id="etf-argent-perf" title="Voir le graphique"></td>
+    <td id="etf-argent-ath"></td>
 </tr>
 
 <tr>
@@ -361,6 +368,7 @@
     <td id="etf-petrole-prix"></td>
     <td id="etf-petrole-benef"></td>
     <td onclick="goToPage(this, 'ETF/etf-cours-petrole.html')" style="cursor:pointer;" id="etf-petrole-perf" title="Voir le graphique"></td>
+    <td id="etf-petrole-ath"></td>
 </tr>
         
 
@@ -425,6 +433,7 @@
 
 <script src="data.js"></script>
 <script src="achats.js"></script>
+<script src="ETF/etf.js"></script>
 <script src="actions/actions.js?v=20261203"></script>
 
 <script>
@@ -1757,6 +1766,33 @@ function setPerf(id, value){
 }
 
 
+// ===== DISTANCE À L'ATH (sur clôture historique) =====
+function setDistanceATH(id, close, ath){
+    const el = document.getElementById(id);
+    if(!el) return;
+
+    close = Number(close);
+    ath = Number(ath);
+
+    if(!Number.isFinite(close) || close <= 0 ||
+       !Number.isFinite(ath) || ath <= 0){
+        el.innerText = "--";
+        el.classList.remove("positive", "negative");
+        return;
+    }
+
+    const distance = ((close / ath) - 1) * 100;
+    el.innerText = distance.toFixed(2).replace(".", ",") + "%";
+
+    el.classList.remove("positive", "negative");
+    if(distance >= 0){
+        el.classList.add("positive");
+    } else {
+        el.classList.add("negative");
+    }
+}
+
+
 
 
     // ===== VALEURS =====
@@ -1836,6 +1872,17 @@ function setPerf(id, value){
     setPerf("etf-juniors-perf", perf(vJuniors, etf.juniors.buy));
     setPerf("etf-or-perf", perf(vOrETF, etf.or.buy));
     setPerf("etf-argent-perf", perf(vArgentETF, etf.argent.buy));
+
+    // ===== DISTANCE À L'ATH : DERNIÈRES CLÔTURES DISPONIBLES =====
+    const close = state.history?.at(-1) || {};
+
+    setDistanceATH("etf-monde-ath", close.monde, ETF_ATH.monde_VWCE);
+    setDistanceATH("etf-monde_spyy-ath", close.monde_spyy, ETF_ATH.monde_ACWE);
+    setDistanceATH("etf-seniors-ath", close.seniors, ETF_ATH.seniors_G2X);
+    setDistanceATH("etf-juniors-ath", close.juniors, ETF_ATH.juniors_G2XJ);
+    setDistanceATH("etf-or-ath", close.etfOr, ETF_ATH.or_WGLD);
+    setDistanceATH("etf-argent-ath", close.etfArgent, ETF_ATH.argent_WSLV);
+    setDistanceATH("etf-petrole-ath", close.etfPetrole, ETF_ATH.petrole_OLJD);
 
     // ===== TOTAL METAUX =====
     setText("metaux-total-bottom", euro(orSuisse + orBelgique + argent));
