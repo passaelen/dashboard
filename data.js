@@ -23,3 +23,19 @@ const DATA = {
 // ⚠️ IMPORTANT
 // Les parts ETF sont gérées ici (source de vérité)
 // Le Google Sheet doit être mis à jour pour rester cohérent avec l’historique
+
+
+//============================================
+// ATH intrady exprimés €
+// ATL Clôtures en €
+// ============================================
+
+const METAUX_ATH = {
+  or: 4666.86,
+  argent: 101.66
+};
+
+const METAUX_ATL = {
+  or: 3209.00,
+  argent: 37.22
+};
