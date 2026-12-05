@@ -1725,22 +1725,87 @@ labelE.innerHTML = `
 
 
 
-// ===== afficher ATH (sur clôture historique) =====
-function afficherATH(metal) {
+// ===== AFFICHER ATH MÉTAUX (bulle discrète) =====
+function afficherATH(metal, cellule) {
+
     const valeur = METAUX_ATH[metal];
 
     if (!Number.isFinite(Number(valeur))) return;
 
     const nom = metal === "or" ? "Or" : "Argent";
 
-    alert(
+    // Création de la bulle si nécessaire
+    let bulle = document.getElementById("ath-tooltip");
+
+    if (!bulle) {
+        bulle = document.createElement("div");
+        bulle.id = "ath-tooltip";
+        document.body.appendChild(bulle);
+    }
+
+    // Texte
+    bulle.textContent =
         "ATH " + nom + " : " +
         Number(valeur).toLocaleString("fr-BE", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }) + " € / once"
+        }) + " €";
+
+    // Style discret
+    Object.assign(bulle.style, {
+        position: "fixed",
+        zIndex: "10001",
+        padding: "9px 13px",
+        background: "#1e293b",
+        color: "#ffffff",
+        border: "1px solid #475569",
+        borderRadius: "9px",
+        fontSize: "13px",
+        fontWeight: "600",
+        whiteSpace: "nowrap",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+        pointerEvents: "none",
+        opacity: "0",
+        transition: "opacity 0.2s ease"
+    });
+
+    
+
+// Position près de la cellule touchée
+    const rect = cellule.getBoundingClientRect();
+
+    bulle.style.left = "0px";
+    bulle.style.top = "0px";
+
+    const largeur = bulle.offsetWidth;
+
+    const gauche = Math.max(
+        8,
+        Math.min(
+            rect.left + rect.width / 2 - largeur / 2,
+            window.innerWidth - largeur - 8
+        )
     );
+
+    const haut = rect.top > 55 ? rect.top - 45 : rect.bottom + 8;
+
+    bulle.style.left = gauche + "px";
+    bulle.style.top = haut + "px";
+
+    // Affichage
+    requestAnimationFrame(() => {
+        bulle.style.opacity = "1";
+    });
+
+    // Disparition après 2,5 secondes
+    clearTimeout(bulle.timer);
+
+    bulle.timer = setTimeout(() => {
+        bulle.style.opacity = "0";
+    }, 2500);
 }
+
+
 
     
 // ===== Render TABLE =====
