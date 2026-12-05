@@ -1516,3 +1516,69 @@ body.focus-mode #chart-10j{height:75vh !important;}
 .tf:active{transform:scale(.97);}
 .tf.active{box-shadow:0 0 0 1px rgba(125,211,252,.35), 0 0 18px rgba(56,189,248,.30);}
 #focus-btn{font-size:17px;}
+
+/* ===== TABLEAU METAUX : AJUSTEMENT MOBILE ISOLE =====
+   Cible uniquement la carte dont le titre ouvre achatsmetaux.html.
+   Les tableaux ETF et Actions conservent leurs styles actuels.
+*/
+@media (max-width: 600px) {
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th,
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td {
+        padding: 9px 3px;
+        font-size: 11px;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+
+    /* Répartition des 7 colonnes : Type, Stockage, Qté, Spot, Gain, Perf, D.ATH */
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(1),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(1) {
+        width: 8%;
+        text-align: center;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(2),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(2) {
+        width: 9%;
+        text-align: center;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(3),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(3) {
+        width: 11%;
+        text-align: right;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(4),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(4) {
+        width: 13%;
+        text-align: right;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(5),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(5) {
+        width: 19%;
+        text-align: right;
+        padding-right: 3px;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(6),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(6) {
+        width: 19%;
+        text-align: right;
+        padding-left: 3px;
+    }
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(7),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(7) {
+        width: 21%;
+        text-align: right;
+        padding-left: 3px;
+        padding-right: 2px;
+    }
+}
