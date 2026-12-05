@@ -1803,6 +1803,24 @@ function setDistanceATH(id, close, ath){
 
 
 
+// ===== afficher ATH (sur clôture historique) =====
+function afficherATH(metal) {
+    const valeur = METAUX_ATH[metal];
+
+    if (!Number.isFinite(Number(valeur))) return;
+
+    const nom = metal === "or" ? "Or" : "Argent";
+
+    alert(
+        "ATH " + nom + " : " +
+        Number(valeur).toLocaleString("fr-BE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " € / once"
+    );
+}
+
+
     // ===== VALEURS =====
     const orSuisse = pf.or_suisse_g * p.gold_per_g;
     const orBelgique = pf.or_belgique_g * p.gold_per_g;
