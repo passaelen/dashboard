@@ -18,6 +18,13 @@ Dashboard personnel de suivi patrimonial permettant de visualiser :
 
 - Portefeuille Or (Suisse & Belgique)
 - Portefeuille Argent (Suisse)
+- Affichage du drapeau correspondant à la provenance du stock (Suisse 🇨🇭 / Belgique 🇧🇪).
+- Affichage de la distance par rapport à l'ATH de référence.
+- Info-bulle contextuelle au toucher ou au clic sur la cellule D.ATH.
+- Affichage discret de la valeur de l'ATH en euros, avec disparition automatique après quelques secondes.
+
+Les références ATH sont centralisées dans "data.js", via "METAUX_ATH".
+
 
 📈 ETF
 
