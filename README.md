@@ -583,6 +583,13 @@ L'ETF Monde représente la destination à long terme.
 - Navigation entre les fiches Actions et leurs graphiques TradingView.
 - Info-bulles au survol des cellules de navigation.
 - Boutons de retour entre les différents modules.
+- Info-bulles discrètes sur les cellules D.ATH du tableau des métaux précieux.
+- Affichage contextuel des références ATH de l'or et de l'argent.
+- Positionnement dynamique de l'info-bulle à proximité de la cellule sélectionnée.
+- Disparition automatique de l'info-bulle après 2,5 secondes.
+- Interaction tactile compatible avec les appareils mobiles.
+- Protection de la navigation du tableau lors de l'interaction avec une cellule D.ATH.
+
 
 ---
 
@@ -869,6 +876,11 @@ Principe fondamental
 - "ETF/etf.js" = gestion centralisée et sécurisée du tableau ETF.
 - "actions/actions.js" = gestion centralisée et sécurisée du tableau Actions.
 - Fiches graphiques Actions = architecture harmonisée avec références centralisées.
+- Métaux physiques = info-bulle ATH au toucher ou au clic sur la colonne D.ATH.
+- Références ATH des métaux = centralisées dans "data.js" ("METAUX_ATH").
+- Info-bulle ATH = affichage contextuel discret, sans fenêtre d'alerte bloquante.
+- Navigation des tableaux = interaction D.ATH indépendante de la navigation vers les fiches.
+
 
 Projet : Dashboard personnel Or / Argent / ETF / Actions
 
