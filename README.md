@@ -452,7 +452,7 @@ Le fichier peut être chargé sur différentes pages sans déclencher inutilemen
 
 📊 9. Module Actions
 
-Module indépendant consacré au suivi d'un panier de six sociétés.
+Module indépendant consacré au suivi d'un panier de sept sociétés.
 
 Sociétés suivies
 
@@ -679,7 +679,7 @@ Module ETF
 
 Module Actions
 
-- "actions/actions.html" : tableau de suivi des six sociétés.
+- "actions/actions.html" : tableau de suivi des sept sociétés.
 - "actions/actions.js" : référentiel, lecture des données, calculs et actualisation.
 - "actions/actions.css" : présentation du module.
 - "actions/README.md" : documentation du module.
