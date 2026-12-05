@@ -246,6 +246,7 @@
 <th>Spot</th>
 <th>Gain €</th>
 <th>Perf %</th>
+<th>D.ATH %</th>
 </tr>
 
 <tr onclick="goToPage(this, 'or-suisse.html')">
@@ -255,6 +256,7 @@
     <td id="p-or-suisse-g"></td>
     <td id="benef-or-suisse"></td>
     <td id="perf-or-suisse"></td>
+    <td id="ath-or-suisse"></td>
 </tr>
 
 
@@ -265,6 +267,7 @@
         <td id="p-or-belgique-g"></td>
         <td id="benef-or-belgique"></td>
         <td id="perf-or-belgique"></td>
+    <td id="ath-or-belgique"></td>
         </tr>
 
 
@@ -274,6 +277,7 @@
         <td id="p-argent-g"></td>
         <td id="benef-argent"></td>
         <td id="perf-argent"></td>
+    <td id="ath-argent"></td>
         </tr>
 
 </table>
@@ -1845,6 +1849,13 @@ function setDistanceATH(id, close, ath){
     setPerf("perf-or-belgique", perf(orBelgique, pf.or_belgique_cost));
     setPerf("perf-argent", perf(argent, pf.argent_cost));
     setPerf("etf-petrole-perf", perf(vPetroleETF, etf.petrole.buy));
+
+    // ===== DISTANCE À L'ATH DES MÉTAUX (cours live en €/once) =====
+    // Les cours API sont en €/gramme : conversion en €/once troy.
+    // Ne pas appliquer silverRealFactor : il concerne uniquement la revente.
+    setDistanceATH("ath-or-suisse", p.gold_per_g * OZ_TO_G, METAUX_ATH.or);
+    setDistanceATH("ath-or-belgique", p.gold_per_g * OZ_TO_G, METAUX_ATH.or);
+    setDistanceATH("ath-argent", p.silver_per_g * OZ_TO_G, METAUX_ATH.argent);
 
     // ===== TABLE ETF =====
     setText("etf-monde-parts", etf.monde.parts);
