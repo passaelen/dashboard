@@ -17,7 +17,13 @@ const DATA = {
     or: { parts: 2, buy: 683.35},
     argent: { parts: 35, buy: 1669.60},
     petrole: { parts: 0, buy: 0.0}
-  }
+  },
+
+  actions: {
+    GRSL : { parts: 845, buy: 102.75 }
+    }
+
+  
 };
 
 // ⚠️ IMPORTANT
