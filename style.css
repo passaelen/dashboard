@@ -1582,3 +1582,16 @@ body.focus-mode #chart-10j{height:75vh !important;}
         padding-right: 2px;
     }
 }
+
+
+/* ===== TABLEAU METAUX : ALIGNEMENT D.ATH SUR DESKTOP ===== */
+
+@media (min-width: 601px) {
+
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table th:nth-child(7),
+    .card:has(> h3[onclick*="metaux/achatsmetaux.html"]) table td:nth-child(7) {
+        text-align: right;
+        padding-right: 8px;
+    }
+
+}
