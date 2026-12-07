@@ -83,16 +83,7 @@ function euro(v) {
     }) + " €";
 }
 
-// ===== COULEUR TYPE =====
 
-function getClassByType(type) {
-    switch(type) {
-        case "ACTION_GRSL":
-            return "action-grsl";
-        default:
-            return "";
-    }
-}
 
 // ===== RENDER =====
 
@@ -127,10 +118,7 @@ function renderAchats() {
 
         row.innerHTML = `
             <td>${a.date}</td>
-            <td>
-                <span class="dot ${getClassByType(a.type)}"></span>
-                ${a.type.replace("ACTION_", "")}
-            </td>
+            <td>${a.type.replace("ACTION_", "")}</td>
             <td class="center">${a.parts || "-"}</td>
             <td class="amount">${euro(a.montant)}</td>
         `;
