@@ -48,13 +48,7 @@
                             </thead>
                             <div id="panneau-filtre" style="display:none; padding:12px; margin-bottom:12px; border:1px solid #334155; border-radius:10px;">
                                 <div id="options-filtre">
-                                    <label><input type="checkbox" value="MONDE (VWRA)" checked> Monde (VWRA)</label><br>
-                                    <label><input type="checkbox" value="MONDE (SPYY)" checked> Monde (SPYY)</label><br>
-                                    <label><input type="checkbox" value="SENIOR" checked> Seniors</label><br>
-                                    <label><input type="checkbox" value="JUNIOR" checked> Juniors</label><br>
-                                    <label><input type="checkbox" value="OR" checked> Or</label><br>
-                                    <label><input type="checkbox" value="ARGENT" checked> Argent</label><br>
-                                    <label><input type="checkbox" value="PETROLE" checked> Pétrole</label>
+                                    <label><input type="checkbox" value="actions GRSL" checked> actions GRSL</label><br>
                                 </div>
                             </div>
                             <tbody id="table-achats"></tbody>
@@ -79,13 +73,7 @@ function euro(v){
 // ===== COULEUR TYPE =====
 function getClassByType(type){
     switch(type){
-        case "ETF_MONDE (VWRA)": return "dot-monde";
-        case "ETF_MONDE (SPYY)": return "dot-monde-spyy";
-        case "ETF_SENIOR": return "dot-seniors";
-        case "ETF_JUNIOR": return "dot-juniors";
-        case "ETF_OR":     return "dot-etf-or";
-        case "ETF_ARGENT": return "dot-etf-argent";
-        case "ETF_PETROLE": return "dot-etf-petrole";
+        case "actions grsl": return "actions grsl";
         default: return "";
     }
 }
