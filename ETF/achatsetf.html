@@ -32,6 +32,18 @@
 <!-- TABLE -->
     <div class="card">
         <h3>Historique</h3>
+
+<div id="panneau-filtre" style="display:none; padding:12px; margin-bottom:12px; border:1px solid #334155; border-radius:10px;">
+ <div id="options-filtre">
+  <label><input type="checkbox" value="MONDE (VWRA)" checked> Monde (VWRA)</label><br>
+  <label><input type="checkbox" value="MONDE (SPYY)" checked> Monde (SPYY)</label><br>
+  <label><input type="checkbox" value="SENIOR" checked> Seniors</label><br>
+  <label><input type="checkbox" value="JUNIOR" checked> Juniors</label><br>
+  <label><input type="checkbox" value="OR" checked> Or</label><br>
+  <label><input type="checkbox" value="ARGENT" checked> Argent</label><br>
+  <label><input type="checkbox" value="PETROLE" checked> Pétrole</label>
+ </div>
+</div>
         
                     <table>
                             <thead>
@@ -46,17 +58,7 @@
                                         <th>Montant(s)</th>
                                     </tr>
                             </thead>
-                            <div id="panneau-filtre" style="display:none; padding:12px; margin-bottom:12px; border:1px solid #334155; border-radius:10px;">
-                                <div id="options-filtre">
-                                    <label><input type="checkbox" value="MONDE (VWRA)" checked> Monde (VWRA)</label><br>
-                                    <label><input type="checkbox" value="MONDE (SPYY)" checked> Monde (SPYY)</label><br>
-                                    <label><input type="checkbox" value="SENIOR" checked> Seniors</label><br>
-                                    <label><input type="checkbox" value="JUNIOR" checked> Juniors</label><br>
-                                    <label><input type="checkbox" value="OR" checked> Or</label><br>
-                                    <label><input type="checkbox" value="ARGENT" checked> Argent</label><br>
-                                    <label><input type="checkbox" value="PETROLE" checked> Pétrole</label>
-                                </div>
-                            </div>
+                            
                             <tbody id="table-achats"></tbody>
                     </table>
         
