@@ -88,15 +88,15 @@ function renderAchats(){
     .map(input => input.value);
 
  
-    const achatsETF = achats.filter(a => {
-        if (!a.type.includes("ETF")) return false;
+    const achatsactions = achats.filter(a => {
+        if (!a.type.includes("actions")) return false;
     
-        const type = a.type.replace("ETF_", "");
+        const type = a.type.replace("actions_", "");
         return selections.includes(type);
     });
 
  
-    const sorted = achatsETF.sort((a,b)=>{
+    const sorted = achatsactions.sort((a,b)=>{
     return new Date(b.date.split("/").reverse().join("-")) 
          - new Date(a.date.split("/").reverse().join("-"));
     });
@@ -110,7 +110,7 @@ function renderAchats(){
             <td>${a.date}</td>
             <td>
                 <span class="dot ${getClassByType(a.type)}"></span>
-                ${a.type.replace("ETF_", "")}
+                ${a.type.replace("actions_", "")}
             </td>
             <td class="center">${a.parts || "-"}</td>
             <td class="amount">${euro(a.montant)}</td>
