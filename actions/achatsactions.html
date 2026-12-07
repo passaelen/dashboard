@@ -1,24 +1,21 @@
-<!DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="fr">
- 
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Achats</title>
+    <title>Achats Actions</title>
 
-
-<link rel="stylesheet" href="../couleurs.css?v=17">
-<link rel="stylesheet" href="../style.css?v=14">
- 
-
+    <link rel="stylesheet" href="../couleurs.css?v=17">
+    <link rel="stylesheet" href="../style.css?v=14">
 </head>
 
 <body>
 
 <div class="container">
 
-<!-- HEADER -->
+    <!-- HEADER -->
     <div class="header">
         <div class="header-left">
             <h2>🧾 Achats Actions</h2>
@@ -29,79 +26,101 @@
         </div>
     </div>
 
-<!-- TABLE -->
+    <!-- TABLE -->
     <div class="card">
         <h3>Historique</h3>
-        
-                    <table>
-                            <thead>
-                                    <tr>
-                                        <th>Date(s)</th>
-                                        <th>
-                                            <span id="filtre-type" style="cursor:pointer;">
-                                                Type ▾
-                                            </span>
-                                        </th>
-                                        <th>Part(s)</th>
-                                        <th>Montant(s)</th>
-                                    </tr>
-                            </thead>
-                            <div id="panneau-filtre" style="display:none; padding:12px; margin-bottom:12px; border:1px solid #334155; border-radius:10px;">
-                                <div id="options-filtre">
-                                    <label><input type="checkbox" value="ACTION_GRSL" checked> ACTION_GRSL</label><br>
-                                </div>
-                            </div>
-                            <tbody id="table-achats"></tbody>
-                    </table>
-        
-                      <div class="total-line">
-                        <span>Total investi</span>
-                        <span id="total-achats"></span>
-                      </div>
-    </div> 
-</div> 
 
+        <!-- FILTRE -->
+        <div id="panneau-filtre"
+             style="display:none; padding:12px; margin-bottom:12px;
+                    border:1px solid #334155; border-radius:10px;">
+
+            <div id="options-filtre">
+                <label>
+                    <input type="checkbox" value="ACTION_GRSL" checked>
+                    ACTION_GRSL
+                </label>
+            </div>
+
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date(s)</th>
+                    <th>
+                        <span id="filtre-type" style="cursor:pointer;">
+                            Type ▾
+                        </span>
+                    </th>
+                    <th>Part(s)</th>
+                    <th>Montant(s)</th>
+                </tr>
+            </thead>
+
+            <tbody id="table-achats"></tbody>
+        </table>
+
+        <div class="total-line">
+            <span>Total investi</span>
+            <span id="total-achats"></span>
+        </div>
+
+    </div>
+
+</div>
 
 <script src="../achats.js"></script>
 
 <script>
+
 // ===== HELPERS =====
-function euro(v){
-    return Math.round(v).toLocaleString('fr-BE') + " €";
+
+function euro(v) {
+    return Number(v).toLocaleString('fr-BE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }) + " €";
 }
 
 // ===== COULEUR TYPE =====
-function getClassByType(type){
-    switch(type){
-        case "actions grsl": return "actions grsl";
-        default: return "";
+
+function getClassByType(type) {
+    switch(type) {
+        case "ACTION_GRSL":
+            return "action-grsl";
+        default:
+            return "";
     }
 }
 
 // ===== RENDER =====
-function renderAchats(){
+
+function renderAchats() {
 
     const tbody = document.getElementById("table-achats");
 
-    // tri DESC (plus récent en haut)
-    const selections = [...document.querySelectorAll("#options-filtre input:checked")]
-    .map(input => input.value);
+    const selections = [
+        ...document.querySelectorAll("#options-filtre input:checked")
+    ].map(input => input.value);
 
- 
-    const achatsactions = achats.filter(a => {
-        if (!a.type.includes("actions")) return false;
-    
-        const type = a.type.replace("actions_", "");
-        return selections.includes(type);
-    });
+    // Filtrage des actions
+    const achatsActions = actions.filter(a =>
+        selections.includes(a.type)
+    );
 
- 
-    const sorted = achatsactions.sort((a,b)=>{
-    return new Date(b.date.split("/").reverse().join("-")) 
-         - new Date(a.date.split("/").reverse().join("-"));
+    // Tri DESC : plus récent en premier
+    const sorted = [...achatsActions].sort((a, b) => {
+
+        const dateA = a.date.split("/").reverse().join("-");
+        const dateB = b.date.split("/").reverse().join("-");
+
+        return new Date(dateB) - new Date(dateA);
+
     });
 
     tbody.innerHTML = "";
+
     sorted.forEach(a => {
 
         const row = document.createElement("tr");
@@ -110,38 +129,50 @@ function renderAchats(){
             <td>${a.date}</td>
             <td>
                 <span class="dot ${getClassByType(a.type)}"></span>
-                ${a.type.replace("actions_", "")}
+                ${a.type.replace("ACTION_", "")}
             </td>
             <td class="center">${a.parts || "-"}</td>
             <td class="amount">${euro(a.montant)}</td>
         `;
 
         tbody.appendChild(row);
+
     });
 
-const total = sorted.reduce((sum, a) => sum + (a.montant || 0), 0);
-document.getElementById("total-achats").innerText = euro(total);
-    
+    // Total investi selon filtre
+    const total = sorted.reduce(
+        (sum, a) => sum + (Number(a.montant) || 0),
+        0
+    );
+
+    document.getElementById("total-achats").innerText = euro(total);
+
 }
+
+// ===== INITIALISATION =====
+
 renderAchats();
 
 // ===== OUVERTURE DU FILTRE =====
+
 document.getElementById("filtre-type").addEventListener("click", () => {
+
     const panneau = document.getElementById("panneau-filtre");
 
     panneau.style.display =
         panneau.style.display === "none" ? "block" : "none";
+
 });
 
- 
 // ===== APPLICATION DU FILTRE =====
+
 document.querySelectorAll("#options-filtre input").forEach(input => {
-    input.addEventListener("change", () => {
-        renderAchats();
-    });
+
+    input.addEventListener("change", renderAchats);
+
 });
 
-    
 </script>
+
 </body>
 </html>
