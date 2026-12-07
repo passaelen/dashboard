@@ -84,3 +84,9 @@ const metaux = [
  ];
 
 
+const actions = [
+{date: "24/11/2026", type: "ACTION_GRSL", montant: 42.49, parts: 345, label: "Action GRSL"},
+{date: "20/11/2026", type: "ACTION_GRSL", montant: 60.26, parts: 500, label: "Action GRSL"}
+ ];
+
+
