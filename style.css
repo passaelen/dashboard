@@ -1593,5 +1593,12 @@ body.focus-mode #chart-10j{height:75vh !important;}
         text-align: right;
         padding-right: 8px;
     }
+}
 
+/* ===== ALIGNEMENT D.ATH - METAUX ===== */
+
+.metaux-card table th:nth-child(7),
+.metaux-card table td:nth-child(7) {
+    text-align: right !important;
+    padding-right: 8px !important;
 }
