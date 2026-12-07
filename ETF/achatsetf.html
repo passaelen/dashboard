@@ -139,12 +139,15 @@ renderAchats();
 
 // ===== OUVERTURE DU FILTRE =====
 document.getElementById("filtre-type").addEventListener("click", () => {
+
     const panneau = document.getElementById("panneau-filtre");
 
     panneau.style.display =
-        panneau.style.display === "none" ? "block" : "none";
-});
+        getComputedStyle(panneau).display === "none"
+            ? "block"
+            : "none";
 
+});
  
 // ===== APPLICATION DU FILTRE =====
 document.querySelectorAll("#options-filtre input").forEach(input => {
