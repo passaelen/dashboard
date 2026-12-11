@@ -350,7 +350,7 @@ async function chargerActions() {
 
       const celluleTicker = `
         <td
-          class="action-link"
+          class="action-link action-hint"
           onclick="goToActionPage(this, '${page}')"
           tabindex="0"
           role="link"
@@ -437,7 +437,7 @@ async function chargerActions() {
 
       const celluleATH = `
         <td
-          class="action-link ${classeATH}"
+          class="action-link action-hint ${classeATH}"
           onclick="goToActionPage(this, '${pageGraphique}')"
           tabindex="0"
           role="link"
