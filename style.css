@@ -1594,3 +1594,10 @@ body.focus-mode #chart-10j{height:75vh !important;}
 }
 
 
+
+.action-hint:hover::after {
+    content: " ?";
+    color: #f0c040;
+    font-weight: bold;
+    font-size: 11px;
+}
