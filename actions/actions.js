@@ -16,9 +16,9 @@ const ACTIONS_CSV_URL =
 const ACTIONS_ATH = {
   TTE: 85.94,
   BAE: 2360.00,
-  RO: 424.00,
+  RO: 427.60,
   ASML: 1741.00,
-  MA: 681.99,
+  MA: 682.16,
   GRSL: 0.75,
   NVDA: 243.37
 };
@@ -31,7 +31,7 @@ const ACTIONS_ATH = {
 
 const ACTIONS_ATL = {
   TTE: 53.29,
-  BAE: 1622.00,
+  BAE: 1638.00,
   RO: 301.20,
   ASML: 866.40,
   MA: 464.52,
