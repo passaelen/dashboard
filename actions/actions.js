@@ -36,7 +36,7 @@ const ACTIONS_ATL = {
   ASML: 866.40,
   MA: 464.52,
   GRSL: 0.162,
-  NVDA: 124.50
+  NVDA: 123.88
 };
 
 
